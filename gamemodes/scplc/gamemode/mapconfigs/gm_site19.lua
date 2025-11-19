@@ -20,6 +20,7 @@ SPAWN_SCP966 = Vector( 4385.948730, 2360.432861, 50.031250 )
 SPAWN_SCP24273 = Vector( 4016.164551, 3882.115967, 1.00 )
 SPAWN_SCP3199 = Vector( 2498.00, 1534.00, 1.00 )
 SPAWN_SCPIMP = Vector (5440, 1131, -447)
+SPAWN_SCPXXXX = Vector (3913, 3856, 50)
 
 SPAWN_SCP023 = {
 	Vector( 4140.746094, -194.712585, 25.031250 ),
@@ -941,6 +942,15 @@ if SERVER then
 		post_tab = post,
 	}, true )
 
+	ItemSpawnRule( "goc", {
+		item = "func:vest:goc",
+		amount = 1 ,
+		spawns = {
+			Vector( 4500.549805, 509.749023, 30.00 ),
+			},
+		post_tab = post,
+	}, false  )
+
 	--[[-------------------------------------------------------------------------
 	Backpacks
 	---------------------------------------------------------------------------]]
@@ -1715,6 +1725,11 @@ GOC_DEVICE_SPAWN = {
 }
 GOC_DEVICE_PLACE = Vector( 4020, 445, -350 )
 GOC_DEVICE_BOUNDS = { Vector( 3955, 150, -400 ), Vector( 4085, 740, -250 ) }
+
+GOC_VEST_SPAWN_POSITIONS = {
+    Vector(  4509.00, 523.00, 50.00 ), 
+    -- Vector( 609.00, 6694.00, 2187.00 ),
+}
 
 --[[-------------------------------------------------------------------------
 SCP doors

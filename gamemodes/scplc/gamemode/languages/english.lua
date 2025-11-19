@@ -86,9 +86,7 @@ lang.NRegistry = {
 	tailor_end = "Your stolen ID expired!",
 	corpse_invalid = "There's nothing to eat here.",
 	corpse_invalid_scp = "You cannot feed on SCP bodies.",
-	corpse_wait = "You cannot eat yet...",
-	corpse_eaten_success = "You consumed the body! HP: %s | Corpses eaten: %s",
-
+	corpse_wait = "You cannot eat yet..."
 }
 
 lang.NFailed = "Failed to access NRegistry with key: %s"
@@ -122,6 +120,8 @@ lang.NCRegistry = {
 	stat_049 = "Players cured by SCP-049: %i",
 	stat_0492 = "Players mauled by zombies: %i",
 	stat_058 = "Players killed by SCP-058: %i",
+	stat_xxxx = "Players killed by SCP-XXXX: %i",
+	stat_imp = "Players killed by SCP-IMP: %i",
 	stat_066 = "Masterpieces played by SCP-066: %i",
 	stat_096 = "Players killed by shy guy: %i",
 	stat_106 = "Players teleported to Pocket Dimension: %i",
@@ -359,6 +359,8 @@ lang.view_cat = {
 	mtf_alpha = "MTF Alpha-1",
 	ci = "Chaos Insurgency",
 	goc = "GOC",
+	sh = "Serpents Hand",
+	doom = "DOOM",
 }
 
 local l_weps = {
@@ -724,13 +726,21 @@ vest.guard_medic = "Medic Guard Vest"
 vest.ntf = "MTF NTF Vest"
 vest.mtf_medic = "MTF NTF Medic Vest"
 vest.ntfcom = "MTF NTF Commander Vest"
+vest.ntf_heavy = "MTF NTF Heavy Vest"
 vest.alpha1 = "MTF Alpha-1 Vest"
 vest.ci = "Chaos Insurgency Vest"
 vest.cicom = "CI Commander Vest"
 vest.cimedic = "CI Medic Vest"
+vest.ciheavy = "CI Heavy Vest"
 vest.goc = "GOC Vest"
 vest.gocmedic = "GOC Medic Vest"
 vest.goccom = "GOC Commander Vest"
+vest.sh = "Serpents Hand Vest"
+vest.shmedic = "Serpents Hand Medic Vest"
+vest.shheavy = "Serpents Hand Heavy Vest"
+vest.shcom = "Serpents Hand Commander Vest"
+vest.doom = "Doom Slayer Vest"
+vest.doomold = "Doomguy Vest"
 vest.fire = "Fireproof Vest"
 vest.electro = "Electroproof Vest"
 vest.hazmat = "Hazmat"
@@ -759,6 +769,8 @@ teams.GUARD = "Security"
 teams.MTF = "MTF"
 teams.CI = "CI"
 teams.GOC = "GOC"
+teams.SH = "Serpents Hand"
+teams.DOOM = "DOOM"
 teams.SCP = "SCP"
 
 --[[-------------------------------------------------------------------------
@@ -770,7 +782,9 @@ lang.UNK_CLASSES = {
 	GUARD = "Unknown Guard",
 	MTF = "Unknown MTF",
 	CI = "Unknown CI",
-	GOC = "Unknown GOC"
+	GOC = "Unknown GOC",
+	SH = "Unknown SH",
+	DOOM = "Unknown DOOM"
 }
 
 local classes = {}
@@ -783,6 +797,8 @@ classes.SCP023 = "SCP-023"
 classes.SCP049 = "SCP-049"
 classes.SCP0492 = "SCP-049-2"
 classes.SCP058 = "SCP-058"
+classes.SCPIMP = "SCP-IMP"
+classes.SCPXXXX = "SCP-PINKY"
 classes.SCP066 = "SCP-066"
 classes.SCP096 = "SCP-096"
 classes.SCP106 = "SCP-106"
@@ -802,14 +818,18 @@ classes.contrad = "Class D with Contraband"
 classes.killerd = "Class D with hidden Weapon"
 classes.hiddend = "Hidden Class D among Scientists"
 classes.ciagent = "CI Agent"
+classes.gocagent = "GOC Agent"
 classes.expd = "Experimental Class D"
+classes.classd_canibal = "Canibal Class D"
 classes.classd_prestige = "Class D Tailor"
 
 classes.sciassistant = "Scientist Assistant"
+classes.medsci = "Medic"
 classes.sci = "Scientist"
 classes.seniorsci = "Senior Scientist"
 classes.headsci = "Head Scientist"
 classes.contspec = "Containment Specialist"
+classes.shagent = "Serpents Hand Agent"
 classes.sci_prestige = "Class D Escapee"
 
 classes.guard = "Security Guard"
@@ -830,6 +850,7 @@ classes.ntf_3 = "MTF NTF - Rifle"
 classes.ntfcom = "MTF NTF Commander"
 classes.ntfsniper = "MTF NTF Sniper"
 classes.ntfmedic = "MTF NTF Medic"
+classes.ntfheavy = "MTF NTF Heavy"
 classes.alpha1 = "MTF Alpha-1"
 classes.alpha1sniper = "MTF Alpha-1 Marksman"
 classes.alpha1medic = "MTF Alpha-1 Medic"
@@ -843,6 +864,12 @@ classes.ciheavy = "Chaos Insurgency Heavy Unit"
 classes.goc = "GOC Soldier"
 classes.gocmedic = "GOC Medic"
 classes.goccom = "GOC Commander"
+classes.sh = "Serpents Hand Soldier"
+classes.shmedic = "Serpents Hand Medic"
+classes.shheavy = "Serpents Hand Heavy Unit"
+classes.shcom = "Serpents Hand Commander"
+classes.doomguy = "Doom Slayer"
+classes.doomguyold = "Doomguy"
 
 local classes_id = {}
 lang.CLASSES_ID = classes_id
@@ -905,9 +932,17 @@ lang.CLASS_OBJECTIVES = {
 - Avoid staff and SCP objects
 - Cooperate with others]],
 
+	gocagent = [[- Destroy all SCPs
+- Locate and deploy GOC device
+- Hide as other Class D]],
+
 	expd = [[- Escape from the facility
 - Avoid staff and SCP objects
 - You underwent some strange experiments]],
+
+	classd_canibal = [[- Escape from the facility
+- Avoid staff and SCP objects
+- You can EAT CORPSES...]],
 
 	classd_prestige = [[- Escape from the facility
 - Avoid staff and SCP objects
@@ -916,6 +951,18 @@ lang.CLASS_OBJECTIVES = {
 	sciassistant = generic_sci,
 
 	sci = generic_sci,
+
+	medsci = [[- Escape from the facility, and heal other
+- Avoid Class D and SCP objects
+- Cooperate with guards and MTFs]],
+
+	hiddend = [[- Escape from the facility
+- Avoid staff and SCP objects
+- You in scientist clothes, dont show your id]],
+
+	shagent = [[- Escort SCP objects
+- Avoid staff and others
+- Cooperate with SCP]],
 
 	seniorsci = generic_sci,
 
@@ -965,6 +1012,10 @@ lang.CLASS_OBJECTIVES = {
 
 	ntfmedic = [[- Help the remaining staff inside
 - Support other NTFs with your medkit
+- Don't let Class D and SCPs escape]],
+
+	ntfheavy = [[- Help the remaining staff inside
+- Provide covering fire
 - Don't let Class D and SCPs escape]],
 
 	ntfcom = [[- Help the remaining staff inside
@@ -1027,6 +1078,31 @@ lang.CLASS_OBJECTIVES = {
 - Locate and deploy GOC device
 - Give orders to GOC soldiers]],
 
+	sh = [[- Help all SCPs
+- Support your teammates
+- Listen to your supervisor]],
+
+	shmedic = [[- Help all SCPs
+- Help Serpents Hand soldiers with your medkit
+- Listen to your supervisor]],
+
+	shheavy = [[- Help all SCP
+- Provide covering fire
+- Listen to your supervisor]],
+
+	shcom = [[- Help all SCPs
+- Eliminate all facility staff
+- Give orders to Serpents Hand soldiers]],
+
+	doomguy = [[- Eliminate all demons
+- Show no mercy to anyone
+- Give no quarter to your enemies]],
+
+	doomguyold = [[- Eliminate all demons
+- Show no mercy to anyone
+- Give no quarter to your enemies]],
+
+
 	SCP023 = generic_scp,
 
 	SCP049 = [[- Escape from the facility
@@ -1038,6 +1114,10 @@ lang.CLASS_OBJECTIVES = {
 	SCP066 = generic_scp_friendly,
 
 	SCP058 = generic_scp,
+
+	SCPIMP = generic_scp,
+
+	SCPXXXX = generic_scp,
 
 	SCP096 = generic_scp,
 
@@ -1157,6 +1237,18 @@ Overview:
 Class that underwent some strange experiments inside the facility. Who knows what was the subject of said experiments...
 ]],
 
+	classd_canibal = [[Difficulty: Hard
+Toughness: Normal
+Agility: Normal
+Combat potential: High
+Can escape: Yes
+Can escort: None
+Escorted by: CI does they have to?
+
+Overview:
+Looks just like basic class, but has ability to EAT dead bodies... Cooperate with others to face SCPs and facility staff. You can be escorted by CI members.
+]],
+
 	classd_prestige = [[Difficulty: Hard
 Toughness: Normal
 Agility: Normal
@@ -1193,6 +1285,30 @@ Escorted by: Security, MTF
 
 Overview:
 One of the scientists. Cooperate with facility staff and stay away from SCPs. You can be escorted by MTFs members.
+]],
+
+	medsci = [[Difficulty: Medium
+Toughness: Normal
+Agility: Normal
+Combat potential: Low
+Can escape: Yes
+Can escort: None
+Escorted by: Security, MTF
+
+Overview:
+One of the med personnel. Cooperate with facility staff and stay away from SCPs. You can be escorted by MTFs members.
+]],
+
+	shagent = [[Difficulty: Medium
+Toughness: Very High
+Agility: High
+Combat potential: Normal
+Can escape: No
+Can escort: SCP
+Escorted by: None
+
+Overview:
+Armed with taser Serpents Hand unit. Provide help to SCP objects and cooperate with them. You can escort SCP objects.
 ]],
 
 	seniorsci = [[Difficulty: Easy
@@ -1451,6 +1567,18 @@ Overview:
 MTF NTF Unit. Armed with sniper rifle. Get into facility and secure it. Help staff inside and kill SCPs and Class D.
 ]],
 
+	ntfheavy = [[Difficulty: Easy
+Toughness: High
+Agility: High
+Combat potential: Very High
+Can escape: No
+Can escort: Scientists
+Escorted by: None
+
+Overview:
+MTF NTF Unit. Get into facility and secure it. You are in possession of heavy machine gun.
+]],
+
 	alpha1 = [[Difficulty: Medium
 Toughness: Extreme
 Agility: Very High
@@ -1560,8 +1688,8 @@ Chaos Insurgency unit. Get into facility and help Class D and kill facility staf
 ]],
 
 	ciheavy = [[Difficulty: Medium
-Toughness: Medium/High
-Agility: Medium/High
+Toughness: High
+Agility: High
 Combat potential: Very High
 Can escape: No
 Can escort: Class D
@@ -1606,6 +1734,80 @@ Escorted by: None
 Overview:
 Basic Global Occult Coalition soldier. Destroy all SCPs, use your personal tablet to locate GOC device that was earlier delivered to the facility then deploy and protect it. Escape to the evacuation shelter after successfully deploying the device. You have smoke grenades.
 ]],
+
+sh = [[Difficulty: Medium
+Toughness: Medium
+Agility: Medium
+Combat potential: Medium
+Can escape: No
+Can escort: SCP
+Escorted by: None
+
+Overview:
+A base soldier of the Serpent's Hand. While armed, your primary role is to support the team and listen to comands. Avoid direct confrontation unless necessary.
+]],
+
+shmed = [[Difficulty: Medium
+Toughness: Medium
+Agility: Medium
+Combat potential: High
+Can escape: No
+Can escort: SCP
+Escorted by: None
+
+Overview:
+A field medic of the Serpent's Hand. While armed, your primary role is to sustain the team. You carry medical supplies to treat wounded allies and support operations aimed at freeing anomalies or disrupting Foundation control. Avoid direct confrontation unless necessary.
+]],
+
+shheavy = [[Difficulty: Easy
+Toughness: High
+Agility: Medium
+Combat potential: Very High
+Can escape: No
+Can escort: SCP
+Escorted by: None
+
+Overview:
+A heavy operative of the Serpent's Hand. You carry a powerful automatic weapon and durable gear, making you effective against facility security. Your goal is to protect anomalous entities and disrupt the Foundation’s operations. Support your allies and assist in rescuing cooperative individuals.
+]],
+
+shcom = [[Difficulty: Medium
+Toughness: Medium/High
+Agility: High
+Combat potential: Very High
+Can escape: No
+Can escort: SCP
+Escorted by: None
+
+Overview:
+A commander of the Serpent's Hand strike team. You coordinate engagements inside the facility and lead your allies toward objectives. Prioritize preserving anomalous lifeforms and sabotaging Foundation operations. Your enhanced equipment increases your combat potential significantly.
+]],
+
+doomguyold = [[Difficulty: Medium
+Toughness: Very High
+Agility: Medium
+Combat potential: Very High
+Can escape: No
+Can escort: None
+Escorted by: None
+
+Overview:
+The classic Doomguy. Equipped with a shotgun, rocket launcher, and automatic fire modes. You are tougher than most humans and can withstand heavy damage, but you move slower than the modern Slayer. Engage demons directly and rely on your superior durability and firepower.
+]],
+
+doomguy = [[Difficulty: Medium
+Toughness: High
+Agility: Very High
+Combat potential: Very High
+Can escape: No
+Can escort: None
+Escorted by: None
+
+Overview:
+The Doom Slayer. Armed with a shotgun equipped with a chain, allowing you to grapple toward enemies. You move faster than the classic Doomguy, enabling aggressive mobility-based combat. While you have slightly less health than your older counterpart, you still surpass normal humans by a wide margin.
+]],
+
+
 
 	SCP0492 = [[General:
 A zombie created by SCP-049. Comes as one of following types:
@@ -1985,6 +2187,187 @@ wep.SCP058 = {
 		exp2 = {
 			name = "Toxic Blast",
 			info = "Buffs your explode ability\n\t• Applies 2 stacks of poison\n\t• Radius increased by [+explosion_radius]"
+		},
+	}
+}
+
+wep.SCPIMP = {
+	skills = {
+		_overview = { "claw", "fireball", "leap", "wall_climb" },
+		
+		claw = {
+			name = "Claw Attack",
+			dsc = "A quick melee attack that can apply bleeding or burn effects with upgrades",
+		},
+		fireball = {
+			name = "Fireball",
+			dsc = "Launch a fireball that burns enemies on impact",
+		},
+		leap = {
+			name = "Leap / Dash",
+			dsc = "Leap to a targeted enemy or dash in your aim direction if no target is found",
+		},
+		leap_or_dash = {
+			name = "Leap / Dash",
+			dsc = "Leap to a targeted enemy or dash in your aim direction if no target is found",
+		},
+		wall_climb = {
+			name = "Wall Climb",
+			dsc = "Passive ability unlocked after Agility upgrade. Allows you to climb walls",
+		},
+	},
+
+	upgrades = {
+		parse_description = true,
+
+		-- Fireball branch
+		fireball1 = {
+			name = "Fireball I",
+			info = "Upgrades your fireball ability\n\t• Size increased by [+fireball_size]\n\t• Burn duration increased by [+burn_duration]",
+		},
+		fireball2 = {
+			name = "Fireball II",
+			info = "Upgrades your fireball ability\n\t• Size increased by [+fireball_size]\n\t• Burn duration increased by [+burn_duration]\n\t• Burn damage increased by [+burn_damage]\n\t• Cooldown reduced by [-fireball_cd]",
+		},
+
+		-- Claw branch
+		claw1 = {
+			name = "Claw Enhancement I",
+			info = "Upgrades your claw attack\n\t• Damage increased by [+claw_damage]\n\t• Range increased by [+claw_range]",
+		},
+		claw_bleed1 = {
+			name = "Bleeding Claws I",
+			info = "Alters your claw attack to apply bleeding\n\t• Damage increased by [+claw_damage]\n\t• Applies bleeding effect\n\t• Cooldown reduced by [-claw_cd]",
+		},
+		claw_bleed2 = {
+			name = "Bleeding Claws II",
+			info = "Upgrades bleeding claws\n\t• Damage increased by [+claw_damage]\n\t• Range increased by [+claw_range]\n\t• Cooldown reduced by [-claw_cd]",
+		},
+		claw_fire1 = {
+			name = "Burning Claws I",
+			info = "Alters your claw attack to apply burn\n\t• Damage increased by [+claw_damage]\n\t• Applies burn effect\n\t• Burn damage: [claw_fire_damage]\n\t• Burn duration: [claw_fire_duration]s",
+		},
+		claw_fire2 = {
+			name = "Burning Claws II",
+			info = "Upgrades burning claws\n\t• Damage increased by [+claw_damage]\n\t• Burn damage increased by [+claw_fire_damage]\n\t• Burn duration increased by [+claw_fire_duration]\n\t• Cooldown reduced by [-claw_cd]",
+		},
+
+		-- Leap branch
+		leap1 = {
+			name = "Leap I",
+			info = "Upgrades your leap ability\n\t• Range increased by [+leap_range]\n\t• Damage increased by [+leap_damage]",
+		},
+		leap2 = {
+			name = "Leap & Dash",
+			info = "Upgrades leap and unlocks dash\n\t• Unlocks dash ability\n\t• Range increased by [+leap_range]\n\t• Damage increased by [+leap_damage]\n\t• Stun duration increased by [+leap_stun]\n\t• Cooldown reduced by [-leap_cd]",
+		},
+
+		-- Mobility branch
+		mobility1 = {
+			name = "Mobility I",
+			info = "Increases your mobility\n\t• Jump power increased by [+jump_boost]",
+		},
+		mobility2 = {
+			name = "Mobility II",
+			info = "Further increases mobility\n\t• Jump power increased by [+jump_boost]\n\t• Movement speed increased by [+speed_boost]\n\t• Climb speed increased by [+climb_speed]\n\t• Dash speed increased by [+dash_speed]",
+		},
+
+		-- Ultimate
+		agility = {
+			name = "Agility",
+			info = "Unlocks wall climb and provides various bonuses\n\t• Unlocks passive wall climbing\n\t• Leap cooldown reduced by [-leap_cd]\n\t• Dash cooldown reduced by [-dash_cd]\n\t• Fireball cooldown reduced by [-fireball_cd]\n\t• Claw cooldown reduced by [-claw_cd]\n\t• Air speed increased by [+max_air_speed]\n\t• Dash speed increased by [+dash_speed]",
+		},
+	}
+}
+
+wep.SCPXXXX = {
+	skills = {
+		_overview = { "gore", "charge", "armor", "rage" },
+
+		gore = {
+			name = "Gore Attack",
+			dsc = "A close-range slashing attack that deals heavy damage.",
+		},
+
+		charge = {
+			name = "Charge",
+			dsc = "Perform a fast charge forward, damaging and knocking back players in your path.",
+		},
+
+		armor = {
+			name = "Frontal Armor",
+			dsc = "Reduces incoming damage from attacks coming from the front.",
+		},
+
+		rage = {
+			name = "Rage",
+			dsc = "When your HP is low, you enter Rage mode gaining speed and bonus damage.",
+		},
+	},
+
+	upgrades = {
+		parse_description = true,
+
+		-- Gore upgrades
+		gore1 = {
+			name = "Gore Enhancement I",
+			info = "Improves your Gore attack\n\t• Cooldown reduced [-gore_cd]\n\t• Damage increased [+gore_dmg]",
+		},
+		gore2 = {
+			name = "Gore Enhancement II",
+			info = "Further enhances your Gore attack\n\t• Damage increased [+gore_dmg]\n\t• Range increased [+gore_range]",
+		},
+		bleed = {
+			name = "Bleeding",
+			info = "Your Gore attack applies a bleeding effect to targets",
+		},
+
+		-- Charge upgrades
+		charge1 = {
+			name = "Charge Boost I",
+			info = "Improves your Charge ability\n\t• Cooldown reduced [-charge_cd]",
+		},
+		charge2 = {
+			name = "Charge Boost II",
+			info = "Enhances your charge impact\n\t• Cooldown reduced [-charge_cd]\n\t• Damage increased [+charge_dmg]",
+		},
+		charge3 = {
+			name = "Charge Boost III",
+			info = "Fully enhances your charge\n\t• Speed increased [+charge_speed]\n\t• Duration increased [+charge_dur]",
+		},
+
+		-- Armor upgrades
+		armor1 = {
+			name = "Armor Plating I",
+			info = "Improves your frontal armor\n\t• Damage reduction increased [+armor_front]",
+		},
+		armor2 = {
+			name = "Armor Plating II",
+			info = "Further upgrades your frontal armor\n\t• Damage reduction increased [+armor_front]",
+		},
+
+		-- Rage upgrades
+		rage1 = {
+			name = "Rage Enhancement I",
+			info = "Improves your Rage mode\n\t• Speed boost increased [+rage_speed]",
+		},
+		rage2 = {
+			name = "Rage Enhancement II",
+			info = "Further improves Rage mode\n\t• Damage bonus increased [+rage_dmg]\n\t• Speed bonus increased [+rage_speed]",
+		},
+
+		-- Ultimate upgrades
+		berserker = {
+			name = "Berserker",
+			info = "While in Rage mode, regenerate health over time.",
+		},
+		tank = {
+			name = "Tank",
+			info = "Greatly increases your frontal armor\n\t• Damage reduction increased [+armor_front]",
+		},
+		unstoppable = {
+			name = "Unstoppable",
+			info = "You can break through walls while charging.",
 		},
 	}
 }
@@ -3026,6 +3409,7 @@ wep.ACCESS_CHIP = {
 		jan2 = "Senior Janitor",
 		acc = "Accountant",
 		log = "Logistician",
+		med = "Med Personnel",
 		sci1 = "Researcher level 1",
 		sci2 = "Researcher level 2",
 		sci3 = "Researcher level 3",
@@ -3040,6 +3424,7 @@ wep.ACCESS_CHIP = {
 		director = "Site Director",
 		o5 = "O5",
 		goc = "GOC Hacked",
+		doom = "DOOM",
 	},
 	SHORT = {
 		general = "General",
@@ -3048,6 +3433,7 @@ wep.ACCESS_CHIP = {
 		jan2 = "Senior Jan.",
 		acc = "Accountant",
 		log = "Logistician",
+		med = "Med.",
 		sci1 = "Res. lvl. 1",
 		sci2 = "Res. lvl. 2",
 		sci3 = "Res. lvl. 3",
@@ -3062,6 +3448,7 @@ wep.ACCESS_CHIP = {
 		director = "Director",
 		o5 = "O5",
 		goc = "GOC Hacked",
+		doom = "DOOM",
 	},
 	ACCESS = {
 		GENERAL = "General",
@@ -3252,6 +3639,10 @@ wep.PIPE = {
 
 wep.GLASS_KNIFE = {
 	name = "Glass knife"
+}
+
+wep.UBICA_KNIFE = {
+	name = "Killer Knife"
 }
 
 wep.CLOTHES_CHANGER = {

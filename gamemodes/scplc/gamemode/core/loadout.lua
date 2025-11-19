@@ -173,6 +173,15 @@ local function add_cw_weapon( class, stats, ... )
 	end
 end
 
+local function add_custom_weapon(class, ammo, ...)
+
+	SLC_WEAPONS_REG[class] = true
+
+	if ammo and #{...} > 0 then
+		AddLoadout(class, ammo, ...)
+	end
+end
+
 /*
 wep_tab.CustomizationMenuScale
 wep_tab.Damage
@@ -611,6 +620,9 @@ hook.Add( "SLCGamemodeLoaded", "SLCCWStuff", function()
 	add_cw_weapon( "cw_frag_grenade", {}, true, "grenade" )
 	add_cw_weapon( "cw_flash_grenade", {}, true, "grenade" )
 	add_cw_weapon( "cw_smoke_grenade", {}, true, "grenade" )
+
+	add_custom_weapon("weapon_dredux_de_shotgun", 8, "doom1")
+	add_custom_weapon("weapon_dredux_de_supershotgun", 8, "doom2")
 
 	local frag_thrown = scripted_ents.GetStored( "cw_grenade_thrown" ).t
 	frag_thrown.ExplodeRadius = 432

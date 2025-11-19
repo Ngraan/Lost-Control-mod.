@@ -40,14 +40,13 @@ SWEP.SuperJumpDuration = 2
 SWEP.JumpCooldown = 0.8
 SWEP.MaxAirSpeed = 400
 
--- Wall Climb (доступно только после agility)
+-- Wall Climb 
 SWEP.WallClimbSpeed = 0.5
-SWEP.WallClimbUpSpeed = 120
+SWEP.WallClimbUpSpeed = 100
 
 function SWEP:SetupDataTables()
 	self:CallBaseClass( "SetupDataTables" )
 
-	self:AddNetworkVar( "WallClimb", "Bool" )
 	self:AddNetworkVar( "OnWall", "Bool" )
 	self:AddNetworkVar( "Leaping", "Bool" )
 	self:AddNetworkVar( "LeapTarget", "Vector" )
@@ -63,7 +62,6 @@ function SWEP:Initialize()
 	
 	-- Инициализация переменных
 	if SERVER then
-		self:SetWallClimb( false )
 		self:SetOnWall( false )
 		self:SetLeaping( false )
 		self:SetDashing( false )
@@ -98,12 +96,29 @@ function SWEP:Deploy()
 	self:CallBaseClass( "Deploy" )
 	
 	if SERVER then
-		self:SetWallClimb( false )
 		self:SetOnWall( false )
+        -- Звук спавна
+        local owner = self:GetOwner()
+        if IsValid(owner) then
+            owner:EmitSound( "SCPImp.Spawn" )
+        end
 	end
 end
 
--- Вспомогательная функция для проверки огнеупорной защиты
+function SWEP:Holster()
+	local owner = self:GetOwner()
+	if IsValid( owner ) then
+		if self:GetOnWall() then
+			owner:PopSpeed( "SLC_ImpWallClimb" )
+			self:SetOnWall( false )
+		end
+
+		owner:SetGravity( 1 )
+	end
+	
+	return self:CallBaseClass( "Holster" )
+end
+
 local function HasFireProtection( ent )
 	if !ent:IsPlayer() then return false end
 	
@@ -121,9 +136,6 @@ local function HasFireProtection( ent )
 	return false
 end
 
---[[-------------------------------------------------------------------------
-Primary Attack - Claw Attack
----------------------------------------------------------------------------]]
 local claw_trace = {}
 claw_trace.mask = MASK_SHOT
 claw_trace.output = claw_trace
@@ -138,7 +150,7 @@ function SWEP:PrimaryAttack()
 	self:SetNextPrimaryFire( ct + self.ClawCooldown - self:GetUpgradeMod( "claw_cd", 0 ) )
 	
 	owner:SetAnimation( PLAYER_ATTACK1 )
-	owner:EmitSound( "npc/zombie/claw_miss" .. math.random(1, 2) .. ".wav", 70, 110 )
+	owner:EmitSound( "SCPImp.ClawMiss" )
 	
 	if SERVER then
 		local shoot_pos = owner:GetShootPos()
@@ -158,30 +170,24 @@ function SWEP:PrimaryAttack()
 			ent:TakeDamage( dmg, owner, owner )
 			SuppressHostEvents( owner )
 			
-			-- Кровотечение от апгрейда
 			if self:GetUpgradeMod( "claw_bleed" ) == true then
 				ent:ApplyEffect( "bleeding", owner )
 			end
 			
-			-- Поджигание от апгрейда (с проверкой fire костюма)
 			if self:GetUpgradeMod( "claw_fire" ) == true then
 				if !HasFireProtection( ent ) then
 					local burn_dmg = self:GetUpgradeMod( "claw_fire_damage", 2 )
 					local burn_dur = self:GetUpgradeMod( "claw_fire_duration", 3 )
 					
-					-- Используем единую систему Burn()
 					ent:Burn( burn_dur, 50, owner, burn_dmg )
 				end
 			end
 			
-			owner:EmitSound( "npc/zombie/claw_strike" .. math.random(1, 3) .. ".wav", 75, 110 )
+			owner:EmitSound( "SCPImp.ClawHit" )
 		end
 	end
 end
 
---[[-------------------------------------------------------------------------
-Secondary Attack - Fireball
----------------------------------------------------------------------------]]
 function SWEP:SecondaryAttack()
 	if ROUND.preparing or ROUND.post then return end
 	if self:GetLeaping() then return end
@@ -207,19 +213,15 @@ function SWEP:SecondaryAttack()
 		fireball:SetSize( size_mod )
 		fireball:SetBurnDuration( self.FireballBurnDuration + self:GetUpgradeMod( "burn_duration", 0 ) )
 		fireball:SetBurnDamage( self.FireballBurnDamage + self:GetUpgradeMod( "burn_damage", 0 ) )
-		-- fireball:SetDirectDamage( self.FireballDamage )
 		
 		fireball:Spawn()
 		
-		owner:EmitSound( "weapons/physcannon/energy_sing_flyby2.wav", 75, 120 )
+		owner:EmitSound( "SCPImp.Fireball" )
 	end
 	
 	owner:SetAnimation( PLAYER_ATTACK1 )
 end
 
---[[-------------------------------------------------------------------------
-Special Attack - Leap Strike / Dash
----------------------------------------------------------------------------]]
 function SWEP:SpecialAttack()
 	if CLIENT or ROUND.post then return end
 	if self:GetLeaping() or self:GetDashing() then return end
@@ -265,7 +267,7 @@ function SWEP:PerformLeap( target )
 	local leap_time = leap_dist / 800
 	
 	owner:SetVelocity( leap_dir * 800 + Vector( 0, 0, 150 ) )
-	owner:EmitSound( "npc/zombie/zombie_voice_idle" .. math.random(1, 14) .. ".wav", 75, 130 )
+	owner:EmitSound( "SCPImp.Charge" )
 	
 	self.LeapStartTime = ct
 	self.LeapDuration = math.max( leap_time, 0.5 )
@@ -280,14 +282,13 @@ function SWEP:PerformDash()
 	self:SetDashing( true )
 	self:SetDashEnd( ct + self.DashDuration )
 	
-	-- Дэш в направлении взгляда (включая вертикальное направление)
 	local dash_dir = owner:GetAimVector()
 	dash_dir:Normalize()
 	
 	local dash_speed = self.DashSpeed * self:GetUpgradeMod( "dash_speed", 1 )
 	
 	owner:SetVelocity( dash_dir * dash_speed )
-	owner:EmitSound( "physics/body/body_medium_impact_soft" .. math.random(1, 7) .. ".wav", 70, 150 )
+	owner:EmitSound( "SCPImp.Charge" )
 end
 
 function SWEP:FindLeapTarget()
@@ -351,9 +352,18 @@ function SWEP:HandleLeap()
 		ply:TakeDamage( dmg, owner, owner )
 		SuppressHostEvents( owner )
 		
-		ply:PushSpeed( 0.3, 0.3, self.LeapStunDuration + self:GetUpgradeMod( "leap_stun", 0 ), "SLC_ImpLeapStun", 1 )
+		local stun_dur = self.LeapStunDuration + self:GetUpgradeMod( "leap_stun", 0 )
+		ply:PushSpeed( 0.3, 0.3, stun_dur, "SLC_ImpLeapStun" )
 		
-		owner:EmitSound( "npc/zombie/claw_strike" .. math.random(1, 3) .. ".wav", 80, 100 )
+		ply:AddTimer( "SLC_ImpLeapStunEnd", stun_dur, 1, function()
+			if IsValid( ply ) then
+				ply:PopSpeed( "SLC_ImpLeapStun" )
+			end
+		end )
+		
+		owner:SetVelocity( -owner:GetVelocity() * 0.8 )
+		
+		owner:EmitSound( "SCPImp.ClawHit" )
 		
 		self:SetLeaping( false )
 		return
@@ -374,38 +384,24 @@ function SWEP:HandleDash()
 	end
 end
 
---[[-------------------------------------------------------------------------
-Reload - Wall Climb Toggle (доступно только после agility)
----------------------------------------------------------------------------]]
-function SWEP:Reload()
-	if self:GetLeaping() then return end
-	
-	if !self:HasUpgrade( "agility" ) then
-		if SERVER then
-			self:HUDNotify( "wall_climb_locked", 1, "buttons/button10.wav" )
-		end
-		return
-	end
-	
-	self:SetWallClimb( !self:GetWallClimb() )
-	
-	if self:GetWallClimb() then
-		self:HUDNotify( "wall_climb_on", 0.5 )
-	else
-		self:HUDNotify( "wall_climb_off", 0.5 )
-	end
-end
-
 function SWEP:HandleWallClimb()
-	local owner = self:GetOwner()
-	
-	if !self:GetWallClimb() then
+	if !self:HasUpgrade( "agility" ) then
 		if self:GetOnWall() then
 			self:SetOnWall( false )
-			owner:PopSpeed( "SLC_ImpWallClimb", true )
+			local owner = self:GetOwner()
+			if IsValid( owner ) then
+				-- Безопасно убираем скорость только если она была установлена
+				if self:GetOnWall() then
+					owner:PopSpeed( "SLC_ImpWallClimb" )
+				end
+				owner:SetGravity( 1 )
+			end
 		end
 		return
 	end
+	
+	local owner = self:GetOwner()
+	if !IsValid( owner ) then return end
 	
 	local aim_vec = owner:GetAimVector()
 	local forward = owner:GetForward()
@@ -413,7 +409,8 @@ function SWEP:HandleWallClimb()
 	if aim_vec:Dot( forward ) < 0.3 then
 		if self:GetOnWall() then
 			self:SetOnWall( false )
-			owner:PopSpeed( "SLC_ImpWallClimb", true )
+			owner:PopSpeed( "SLC_ImpWallClimb" )
+			owner:SetGravity( 1 )
 		end
 		return
 	end
@@ -433,13 +430,8 @@ function SWEP:HandleWallClimb()
 		end
 		
 		if owner:KeyDown( IN_FORWARD ) and ( owner:OnGround() or self:GetOnWall() ) then
-			local wall_normal = trace.HitNormal
-			local up = Vector( 0, 0, 1 )
-			local climb_dir = wall_normal:Cross( wall_normal:Cross( up ) ):GetNormalized()
-			
 			local vel = owner:GetVelocity()
 			vel.z = self.WallClimbUpSpeed * self:GetUpgradeMod( "climb_speed", 1 )
-			owner:SetVelocity( climb_dir * 20 )
 			owner:SetLocalVelocity( vel )
 			
 			owner:SetGravity( 0.3 )
@@ -449,7 +441,7 @@ function SWEP:HandleWallClimb()
 	else
 		if self:GetOnWall() then
 			self:SetOnWall( false )
-			owner:PopSpeed( "SLC_ImpWallClimb", false )
+			owner:PopSpeed( "SLC_ImpWallClimb" )
 			owner:SetGravity( 1 )
 		end
 	end
@@ -515,6 +507,13 @@ SCPHook( "SCPIMP", "Move", function( ply, mv )
 	end
 end )
 
+SCPHook( "SCPIMP", "SLCPlayerFootstep", function( ply, foot, snd )
+	if ply:SCPClass() != CLASSES.SCPIMP then return end
+    -- Кастомные звуки шагов
+	ply:EmitSound( "SCPImp.Step" )
+	return true
+end )
+
 --[[-------------------------------------------------------------------------
 Upgrade System
 ---------------------------------------------------------------------------]]
@@ -535,43 +534,37 @@ DefineUpgradeSystem( "scpimp", {
 	grid_x = 4,
 	grid_y = 5,
 	upgrades = {
-		-- Fireball branch
 		{ name = "fireball1", cost = 1, req = {}, reqany = false, pos = { 1, 1 },
 			mod = { fireball_size = 1.2, burn_duration = 1 }, icon = icons.fireball, active = false },
 		{ name = "fireball2", cost = 2, req = { "fireball1" }, reqany = false, pos = { 1, 2 },
 			mod = { fireball_size = 1.5, burn_duration = 2, burn_damage = 2, fireball_cd = -0.5 }, icon = icons.fireball, active = false },
 		
-		-- Claw branch - базовый
-		{ name = "claw1", cost = 0, req = {}, reqany = false, pos = { 2, 1 },
+		{ name = "claw1", cost = 1, req = {}, reqany = false, pos = { 2, 1 },
 			mod = { claw_damage = 5, claw_range = 10 }, icon = icons.claw, active = false },
 		
-		-- Claw РАЗВЕТВЛЕНИЕ (как у SCP-058 shot)
-		{ name = "claw_bleed1", cost = 0, req = { "claw1" }, reqany = false, block = { "claw_fire1" }, pos = { 1.7, 2 },
+		{ name = "claw_bleed1", cost = 1, req = { "claw1" }, reqany = false, block = { "claw_fire1" }, pos = { 1.7, 2 },
 			mod = { claw_damage = 10, claw_bleed = true, claw_cd = -0.2 }, icon = icons.claw_bleed, active = "slc/hud/scp/imp/claw_bleed.png", group = "claw" },
-		{ name = "claw_bleed2", cost = 0, req = { "claw_bleed1" }, reqany = false, pos = { 1.7, 3 },
+		{ name = "claw_bleed2", cost = 2, req = { "claw_bleed1" }, reqany = false, pos = { 1.7, 3 },
 			mod = { claw_damage = 20, claw_range = 20, claw_cd = -0.4 }, icon = icons.claw_bleed, active = false },
 		
-		{ name = "claw_fire1", cost = 0, req = { "claw1" }, reqany = false, block = { "claw_bleed1" }, pos = { 2.3, 2 },
-			mod = { claw_damage = 3, claw_fire = true, claw_fire_damage = 3, claw_fire_duration = 4 }, icon = icons.claw_fire, active = "slc/hud/scp/imp/claw_fire.png", group = "claw" },
-		{ name = "claw_fire2", cost = 0, req = { "claw_fire1" }, reqany = false, pos = { 2.3, 3 },
-			mod = { claw_damage = 5, claw_fire_damage = 1, claw_fire_duration = 2, claw_cd = -0.3 }, icon = icons.claw_fire, active = false },
+		{ name = "claw_fire1", cost = 1, req = { "claw1" }, reqany = false, block = { "claw_bleed1" }, pos = { 2.3, 2 },
+			mod = { claw_damage = 6, claw_fire = true, claw_fire_damage = 3, claw_fire_duration = 2 }, icon = icons.claw_fire, active = "slc/hud/scp/imp/claw_fire.png", group = "claw" },
+		{ name = "claw_fire2", cost = 2, req = { "claw_fire1" }, reqany = false, pos = { 2.3, 3 },
+			mod = { claw_damage = 12, claw_fire_damage = 7, claw_fire_duration = 4, claw_cd = -0.3 }, icon = icons.claw_fire, active = false },
 		
-		-- Leap branch
 		{ name = "leap1", cost = 1, req = {}, reqany = false, pos = { 3, 1 },
 			mod = { leap_range = 150, leap_damage = 10 }, icon = icons.leap, active = false },
 		{ name = "leap2", cost = 2, req = { "leap1" }, reqany = false, pos = { 3, 2 },
 			mod = { dash_enabled = true, leap_range = 300, leap_damage = 20, leap_stun = 0.5, leap_cd = -1 }, icon = icons.dash, active = "slc/hud/scp/imp/dash.png", group = "leap" },
 		
-		-- Mobility branch
 		{ name = "mobility1", cost = 1, req = {}, reqany = false, pos = { 4, 1 },
-			mod = { jump_boost = 1.15, jump_cd = -0.1 }, icon = icons.mobility, active = false },
+			mod = { jump_boost = 1.15, speed_boost = 1.1 }, icon = icons.mobility, active = false },
 		{ name = "mobility2", cost = 1, req = { "mobility1" }, reqany = false, pos = { 4, 2 },
-			mod = { jump_boost = 1.35, speed_boost = 1.1, jump_cd = -0.2, climb_speed = 1.2, dash_speed = 1 }, icon = icons.mobility, active = false },
+			mod = { jump_boost = 1.35, speed_boost = 1.2, climb_speed = 1, dash_speed = 1.2 }, icon = icons.mobility, active = false },
 		
-		-- Agility - улучшает dash и разблокирует wall climb
 		{ name = "agility", cost = 2, req = { "leap2", "mobility2" }, reqany = false, pos = { 3.5, 3 },
 			mod = { leap_cd = -1.5, dash_cd = -1, fireball_cd = -0.3, claw_cd = -0.3, jump_cd = -0.3, max_air_speed = 1.3, dash_speed = 1.2 }, 
-			icon = icons.dash, active = false },
+			icon = icons.wall_climb, active = false },
 		
 		{ name = "outside_buff", cost = 1, req = {}, reqany = false, pos = { 4, 5 }, mod = {}, active = false },
 	},
@@ -611,53 +604,42 @@ if CLIENT then
 		:SetActiveFunction( function( swep )
 			return !swep:GetLeaping() and !swep:GetDashing()
 		end )
-		:SetParser( function( swep, lang )
-			if swep:GetUpgradeMod( "dash_enabled" ) == true then
-				return lang.skills.leap_or_dash or "LEAP / DASH"
-			else
-				return lang.skills.leap or "LEAP"
-			end
-		end )
-
+		
 	hud:AddSkill( "wall_climb" )
 		:SetOffset( 0.5 )
-		:SetButton( "reload" )
 		:SetMaterial( "slc/hud/scp/imp/wall_climb.png", "smooth" )
 		:SetVisibleFunction( function( swep )
 			return swep:HasUpgrade( "agility" )
 		end )
-		:SetActiveFunction( "GetWallClimb" )
 		:SetTextFunction( function( swep )
-			return swep:GetOnWall() and "ON WALL" or nil
+			return swep:GetOnWall() and "ON WALL" or "PASSIVE"
 		end )
 end
 
 --[[-------------------------------------------------------------------------
 Sounds
 ---------------------------------------------------------------------------]]
-sound.Add{
-	name = "SCPImp.Fireball",
-	volume = 0.8,
-	level = 75,
-	pitch = { 110, 130 },
-	sound = "weapons/physcannon/energy_sing_flyby2.wav",
-	channel = CHAN_WEAPON,
-}
+-- Атака огненным шаром
+AddSounds( "SCPImp.Fireball", "scp/imp/imp_attack_fireball_%i.ogg", 75, 1, { 110, 130 }, CHAN_WEAPON, 1, 4 )
 
-sound.Add{
-	name = "SCPImp.Claw",
-	volume = 0.7,
-	level = 70,
-	pitch = { 100, 120 },
-	sound = "npc/zombie/claw_miss1.wav",
-	channel = CHAN_WEAPON,
-}
+-- Промах когтями
+AddSounds( "SCPImp.ClawMiss", "scp/imp/imp_attack_melee_%i.ogg", 70, 1, { 100, 120 }, CHAN_WEAPON, 1, 4 )
 
-sound.Add{
-	name = "SCPImp.Leap",
-	volume = 0.8,
-	level = 80,
-	pitch = { 120, 140 },
-	sound = "npc/zombie/zombie_voice_idle1.wav",
-	channel = CHAN_VOICE,
-}
+-- Попадание когтями
+AddSounds( "SCPImp.ClawHit", "scp/imp/imp_combat_%i.ogg", 75, 1, 100, CHAN_WEAPON, 1, 4 )
+
+-- Рывок / Прыжок (Чардж)
+sound.Add( {
+    name = "SCPImp.Charge",
+    volume = 0.8,
+    level = 80,
+    pitch = { 110, 120 },
+    sound = "scp/imp/imp_charge.ogg",
+    channel = CHAN_VOICE,
+} )
+
+-- Звуки шагов (imp_footstep_01-04)
+AddSounds( "SCPImp.Step", "scp/imp/imp_footstep_0%i.ogg", 75, 1, { 90, 110 }, CHAN_STATIC, 1, 4 )
+
+-- Звуки спавна
+AddSounds( "SCPImp.Spawn", "scp/imp/imp_spawn_%i.ogg", 90, 1, 100, CHAN_VOICE, 1, 3 )

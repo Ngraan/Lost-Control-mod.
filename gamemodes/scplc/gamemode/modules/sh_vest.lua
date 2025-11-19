@@ -217,8 +217,8 @@ VEST.Register( "goc", { model = "models/hassty/scp5k/goc/goc_bh.mdl", damage = {
 VEST.Register( "gocmedic", { model = "models/hassty/scp5k/goc/goc_bm.mdl", damage = { [DMG_BULLET] = 0.4, [DMG_FALL] = 1.4 }, durability = 75, mobility = 0.87, weight = 3, bodygroups = goc_medic } )
 VEST.Register( "goccom", { model = "models/hassty/scp5k/goc/goc_ph.mdl", damage = { [DMG_BULLET] = 0.38, [DMG_FALL] = 1.4 }, durability = 90, mobility = 0.83, weight = 4, bodygroups = goc_com } )
 
-VEST.Register( "doom", { model = "models/pechenko_121/doomslayer.mdl", damage = { [DMG_BULLET] = 0.35, [DMG_FALL] = 1.65 }, durability = 150, mobility = 0.8, weight = 5 } )
-VEST.Register( "doomold", { model = "models/kryptonite/doomguy/doomguy_pm.mdl", damage = { [DMG_BULLET] = 0.35, [DMG_FALL] = 1.65 }, durability = 150, mobility = 0.8, weight = 5, bodygroups = doom } )
+VEST.Register( "doom", { model = "models/pechenko_121/doomslayer.mdl", damage = { [DMG_POISON] = 0.2, [DMG_BURN] = 0.1, [DMG_SHOCK] = 0.01, [DMG_ENERGYBEAM] = 0.01, [DMG_BULLET] = 0.35, [DMG_FALL] = 0 }, durability = 100000, mobility = 0.8, weight = 5 } )
+VEST.Register( "doomold", { model = "models/kryptonite/doomguy/doomguy_pm.mdl", damage = { [DMG_POISON] = 0.2, [DMG_BURN] = 0.1, [DMG_SHOCK] = 0.01, [DMG_ENERGYBEAM] = 0.01, [DMG_BULLET] = 0.35, [DMG_FALL] = 0 }, durability = 100000, mobility = 0.8, weight = 5, bodygroups = doom } )
 
 VEST.Register( "fire", { model = "models/player/kerry/class_securety.mdl", damage = { [DMG_BURN] = 0.1, [DMG_FALL] = 1.5 }, durability = 275, mobility = 0.87, weight = 3 }, true )
 VEST.Register( "electro", { model = "models/player/kerry/class_securety.mdl", damage = { [DMG_SHOCK] = 0.01, [DMG_ENERGYBEAM] = 0.01, [DMG_FALL] = 1.6 }, durability = 1250, mobility = 0.94, weight = 1.5, HIDE = { [DMG_ENERGYBEAM] = true } }, true )

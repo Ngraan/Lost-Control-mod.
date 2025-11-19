@@ -389,9 +389,9 @@ SCPTeams.SetupEnemy( TEAM_GOC, TEAM_SH )
 
 SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_SH )
 SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_SCP )
-SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_MTF )
-SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_GOC )
-SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_CI )
+-- SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_MTF )
+-- SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_GOC )
+-- SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_CI )
 
 SCPTeams.SetupAllies( { TEAM_CLASSD, TEAM_CI } )
 SCPTeams.SetupAllies( { TEAM_SCI, TEAM_GUARD, TEAM_MTF } )

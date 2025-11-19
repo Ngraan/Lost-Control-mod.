@@ -122,19 +122,15 @@ hook.Add( "SLCRegisterClassGroups", "BaseGroups", function()
 		return !IsValid( round ) or round:GetRemainingTime() <= round:GetTime() / 2
 	end )
 
-	AddSupportGroup("doom", 20, SPAWN_SUPPORT_DOOM, function(max)
+	AddSupportGroup("doom", 2, SPAWN_SUPPORT_DOOM, function(max)
 		return CVAR.slc_doom_amount and CVAR.slc_doom_amount:GetInt() or 1
 	end, function()
 		SetRoundProperty("doom_spawned", true)
 
-		if GetRoundProperty("mtf_alpha_spawned") then
-			SetRoundProperty("doom_mtf_alpha", true)
-		end
-
-		PlayPA("scp_lc/announcements/doom_entered.ogg", 24)
+		PlayPA("announcements/doom_entered.ogg", 24)
 	end, function()
-		-- Doom спавнится только после Alpha-1 и только один раз
-		return GetRoundProperty("mtf_alpha_spawned") and not GetRoundProperty("doom_spawned")
+		-- возвращает значение
+		return not GetRoundProperty("doom_spawned")
 	end)
 
 	AddSupportGroup( "ci", 30, SPAWN_SUPPORT_CI )
@@ -163,15 +159,23 @@ hook.Add( "SLCRegisterClassGroups", "BaseGroups", function()
 end )
 
 hook.Add("PlayerSpawn", "GOC_Device_Spawn_On_GOC_Player", function(ply)
-	if ply:SCPTeam() == TEAM_GOC and not GetRoundProperty("goc_device") then
+	if ply:SCPClass() == "gocagent" and not GetRoundProperty("goc_device") then -- and not GetRoundProperty("goc_vests_spawned")
 		local ent = ents.Create("item_slc_goc_device")
 		if IsValid(ent) then
 			ent:SetPos( table.Random( GOC_DEVICE_SPAWN ) )
 			ent:Spawn()
 			ent.Dropped = 0
 			SetRoundProperty("goc_device", true)
-			print("[SLC] GOC device spawned (GOC player joined).")
 		end
+
+		-- local pos_vest = table.Random( GOC_VEST_SPAWN_POSITIONS )
+		-- local goc_vest = SpawnItem("func:vest:goc", pos_vest)
+		
+		-- if IsValid(goc_vest) then
+		-- 	goc_vest.Dropped = 0
+		-- 	SetRoundProperty("goc_vests_spawned", true)
+		-- end
+
 	end
 end)
 
@@ -1201,57 +1205,74 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "doomguy", "doom", "models/kryptonite/doomguy/doomguy_pm.mdl", {
 		team = TEAM_DOOM,
-		weapons = { "weapon_dredux_de_supershotgun", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal" },
-		ammo = { buckshot = 50 },
+		loadout = "doom2",
+		weapons = { "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", "item_slc_battery_x" },
+		ammo = {},
 		chip = "doom",
 		omnitool = true,
-		health = 150,
-		walk_speed = 145,
+		health = 600,
+		walk_speed = 150,
 		run_speed = 300,
-		sanity = 275,
+		sanity = 200000,
+		stamina = 100000,
 		vest = "doom",
 		max = 1,
-		tier = 4,
+		tier = -1,
 		weight = 4,
 		bodygroups = doom_bgs,
 		backpack = "large",
 		spawn_protection = true,
 		callback = function( ply, this )
 			ply:SetProperty( "escape_override", false )	
-			-- Дать дополнительные патроны после спавна
+
 			timer.Simple(0.1, function()
 				if IsValid(ply) then
-					-- Найти Super Shotgun
+
 					local wep = ply:GetWeapon("weapon_dredux_de_supershotgun")
 					if IsValid(wep) then
 						-- Установить патроны в магазине
-						wep:SetClip1(50) -- 50 патронов = 25 выстрелов
+						wep:SetClip1(3000) 
 					end
 					-- Дать патроны в резерв
-					ply:GiveAmmo(50, "buckshot", true)
+					ply:GiveAmmo(3000, "buckshot", true)
 				end
 			end)
 		end,
 	} )
 	RegisterSupportClass( "doomguyold", "doom", "models/kryptonite/doomguy/doomguy_pm.mdl", {
 		team = TEAM_DOOM,
-		weapons = { "weapon_dredux_de_shotgun", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal" },
-		ammo = { doom_pickup_ammo_shotgun = 50 },
+		loadout = "doom1",
+		weapons = { "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", "item_slc_battery_x" },
+		ammo = { },
 		chip = "doom",
 		omnitool = true,
-		health = 200,
+		health = 700,
 		walk_speed = 120,
 		run_speed = 250,
-		sanity = 275,
+		sanity = 200000,
+		stamina = 100000,
 		vest = "doomold",
 		max = 1,
-		tier = 4,
+		tier = -1,
 		weight = 4,
 		bodygroups = doom_bgs,
 		backpack = "large",
 		spawn_protection = true,
 		callback = function( ply, this )
-			ply:SetProperty( "escape_override", false )
+			ply:SetProperty( "escape_override", false )	
+
+			timer.Simple(0.1, function()
+				if IsValid(ply) then
+
+					local wep = ply:GetWeapon("weapon_dredux_de_supershotgun")
+					if IsValid(wep) then
+						-- Установить патроны в магазине
+						wep:SetClip1(3000)
+					end
+					-- Дать патроны в резерв
+					ply:GiveAmmo(3000, "buckshot", true)
+				end
+			end)
 		end,
 	} )
 end )

@@ -2,8 +2,8 @@ SWEP.Base = "item_slc_holster"
 SWEP.Language = "CORPSE_EATER"
 
 SWEP.EatDuration = 5 -- Длительность поедания в секундах
-SWEP.HealAmount = 100 -- Количество HP за труп
-SWEP.MaxHealth = 300 -- Максимальное здоровье
+SWEP.HealAmount = 25 -- Количество HP за труп
+SWEP.MaxHealth = 350 -- Максимальное здоровье
 SWEP.Cooldown = 30 -- Кулдаун между использованиями
 
 function SWEP:SetupDataTables()

@@ -165,7 +165,6 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		no_chase = false,
 		allow_chat = false,
 		can_interact = false,
-		bodygroup
 	}, {
 		base_health = 1600,
 		max_health = 1600,
@@ -175,6 +174,20 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 	}, nil, function( ply )
 	ply:SetBodygroup( 1, 1 )
 	end )
+
+	RegisterSCP( "SCPXXXX", "models/doometernal/pinky/pinky.mdl", "weapon_scp_xxxx", {
+        jump_power = 200,
+        prep_freeze = true,
+        no_damage_forces = true,
+    }, {
+        base_health = 3000,
+        max_health = 3000,
+        base_speed = 190,
+        buff_scale = 0.85,
+    } , nil, function( ply )
+        ply:SetModelScale( 1.25, 0.1 )
+    end)
+
 	//RegisterSCP( "SCP066", "models/player/mrsilver/scp_066pm/scp_066_pm.mdl", "weapon_scp_066", {
 	RegisterSCP( "SCP066", "models/cpthazama/scp/066.mdl", "weapon_scp_066", {
 		jump_power = 200,
