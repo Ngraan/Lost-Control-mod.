@@ -24,7 +24,7 @@ SWEP.SCP914Upgrade = {
 SWEP.Group = "nvg"
 SWEP.UseGroup = "vision"
 
-SWEP.FrameRate = 10
+SWEP.FrameRate = 60
 
 function SWEP:Think()
 	self:CallBaseClass( "Think" )

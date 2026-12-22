@@ -14,20 +14,29 @@ SWEP.SkillCooldowns = {
 	heavy = 4,
 	rapid = 20,
 	explode = 999,
-	shot = 12
+	shot = 8,
+	leap = 25,
+	rock = 30
 }
 
 SWEP.LightAttackDamage = { 15, 25 }
 SWEP.HeavyAttackDamage = { 40, 50 }
 SWEP.RapidAttackDamage = { 15, 20 }
+SWEP.LeapDamage = 25
 
-SWEP.ExplosionDamage = 125
+SWEP.ExplosionDamage = 150
 SWEP.ExplosionRadius = 250
 SWEP.ExplosionTime = 10
 SWEP.ExplosionSpeed = 1.4
 
-SWEP.ShotDamage = 25
+SWEP.ShotDamage = 20
 SWEP.ShotRadius = 100 ^ 2
+
+SWEP.RockDamage = { 30, 45 }
+SWEP.RockCooldown = 5
+
+SWEP.LeapPower = 600
+SWEP.LeapRange = 500
 
 SWEP.Overloads = 1
 SWEP.DamageMultiplier = 1
@@ -45,14 +54,14 @@ end
 function SWEP:SetupDataTables()
 	self:CallBaseClass( "SetupDataTables" )
 	
-	self:AddNetworkVar( "SCP049", "Entity" )
-	self:AddNetworkVar( "SCP049Position", "Vector" )
-	self:AddNetworkVar( "ZombieType", "Int" )
-	self:AddNetworkVar( "Protection", "Float" )
-	self:AddNetworkVar( "Boost", "Float" )
-	self:AddNetworkVar( "BoostDuration", "Float" )
+	self:NetworkVar( "Entity", "SCP049" )
+	self:NetworkVar( "Vector", "SCP049Position" )
+	self:NetworkVar( "Int", "ZombieType" )
+	self:NetworkVar( "Float", "Protection" )
+	self:NetworkVar( "Float", "Boost" )
+	self:NetworkVar( "Float", "BoostDuration" )
 
-	self:AddNetworkVar( "Explode", "Float" )
+	self:NetworkVar( "Float", "Explode" )
 
 	self:NetworkVarNotify( "ZombieType", function( ent, name, old, new )
 		if CLIENT then return end
@@ -61,6 +70,10 @@ function SWEP:SetupDataTables()
 		if !zombie then return end
 
 		ent.ZombieData = zombie
+
+		if ent._DataDump then
+			ent._DataDump.zombie_type = zombie.name
+		end
 	end )
 end
 
@@ -87,6 +100,34 @@ function SWEP:Initialize()
 			}
 		end
 	end
+end
+
+function SWEP:GetZombieData()
+	if !self.ZombieData then
+		local zombie_type = self:GetZombieType()
+		self.ZombieData = SCP049_ZOMBIE_TYPES[zombie_type]
+	end
+	return self.ZombieData
+end
+
+function SWEP:PlayZombieSound( sound_type )
+	local zdata = self:GetZombieData()
+	if !zdata or !zdata.sounds or !zdata.sounds[sound_type] then return end
+	
+	local owner = self:GetOwner()
+	if !IsValid( owner ) then return end
+	
+	local sounds = zdata.sounds[sound_type]
+	local sound = sounds[math.random(#sounds)]
+	
+	owner:EmitSound( sound, 75, zdata.voice_pitch and (100 * zdata.voice_pitch) or 100 )
+end
+
+function SWEP:GetZombieAnim( anim_type )
+	local zdata = self:GetZombieData()
+	if !zdata or !zdata.animations then return nil end
+	
+	return zdata.animations[anim_type]
 end
 
 SWEP.NextIdle = 0
@@ -134,6 +175,13 @@ function SWEP:PrimaryAttack()
 	local ct = CurTime()
 	local primary = self.ZombieData.primary
 	local cd = self.SkillCooldowns[primary] or 5
+	
+	if primary == "rock" then
+		self:ThrowRock()
+		self:SetNextPrimaryFire( ct + self.RockCooldown * self:GetUpgradeMod( "primary_cd", 1 ) )
+		return
+	end
+	
 	self:SetNextPrimaryFire( ct + cd * self:GetUpgradeMod( "primary_cd", 1 ) )
 
 	local secondary_cd = ct + self:DoAttack( primary == "heavy", self:GetUpgradeMod( "primary_dmg", 1 ) )
@@ -165,6 +213,8 @@ function SWEP:SecondaryAttack()
 		end
 	elseif secondary == "shot" then
 		self:Shoot()
+	elseif secondary == "leap" then
+		self:Leap()
 	end
 
 	local cd = self.SkillCooldowns[secondary] or 5
@@ -198,6 +248,12 @@ local mins_str, maxs_str = Vector( -2, -2, -2 ), Vector( 2, 2, 2 )
 function SWEP:DoAttack( strong, mod )
 	local owner = self:GetOwner()
 	local vm = owner:GetViewModel()
+
+	-- Воспроизводим звук атаки
+	self:PlayZombieSound( "attack" )
+	
+	-- Устанавливаем время анимации атаки
+	self.AttackAnimTime = CurTime() + 1.5
 
 	local seq, speed
 
@@ -269,7 +325,7 @@ function SWEP:DoAttack( strong, mod )
 				dmginfo:SetDamageType( DMG_SLASH )
 
 				local dmg_tab = strong and self.HeavyAttackDamage or self.LightAttackDamage
-				local dmg = math.random( dmg_tab[1], dmg_tab[2] ) * ( self.DamageMultiplier + mod - 1 )
+				local dmg = SLCRandom( dmg_tab[1], dmg_tab[2] ) * ( self.DamageMultiplier + mod - 1 )
 				dmginfo:SetDamage( dmg )
 
 				SuppressHostEvents( NULL )
@@ -361,35 +417,13 @@ function SWEP:DoFastAttack( dur, speed, n )
 	dmginfo:SetAttacker( owner )
 	dmginfo:SetDamageType( DMG_SLASH )
 
-	local dmg = math.random( self.RapidAttackDamage[1], self.RapidAttackDamage[2] ) * ( self.DamageMultiplier + self:GetUpgradeMod( "secondary_dmg", 1 ) - 1 )
+	local dmg = SLCRandom( self.RapidAttackDamage[1], self.RapidAttackDamage[2] ) * ( self.DamageMultiplier + self:GetUpgradeMod( "secondary_dmg", 1 ) - 1 )
 	dmginfo:SetDamage( dmg )
 
 	ent:TakeDamageInfo( dmginfo )
 
 	if self.LifeSteal > 0 then
 		owner:AddHealth( math.ceil( dmg * self.LifeSteal ) )
-	end
-end
-
-function SWEP:Shoot()
-	if CLIENT then return end
-
-	local owner = self:GetOwner()
-	local projectile = ents.Create( "slc_0492_projectile" )
-	projectile:SetPos( owner:GetShootPos() )
-	projectile:SetAngles( owner:GetAimVector():Angle() )
-	projectile:SetOwner( owner )
-	projectile:Spawn()
-
-	projectile.OnHit = function( this, tr )
-		if !IsValid( self ) or !self:CheckOwner() then return end
-
-		local pos = tr.HitPos
-		for i, v in ipairs( player.GetAll() ) do
-			if v:GetPos():DistToSqr( pos ) > self.ShotRadius or !self:CanTargetPlayer( v ) then continue end
-
-			v:TakeDamage( self.ShotDamage * self:GetUpgradeMod( "secondary_dmg", 1 ), owner, owner )
-		end
 	end
 end
 
@@ -442,12 +476,10 @@ function SWEP:Explode()
 
 		if explosion_trace.Hit then continue end
 
-		local dmg = DamageInfo()
-		dmg:SetDamageType( DMG_BLAST )
-		dmg:SetDamage( self.ExplosionDamage * self:GetUpgradeMod( "secondary_dmg", 1 ) * ( 1 - dist ) )
-		dmg:SetAttacker( owner )
-
-		v:TakeDamageInfo( dmg )
+		local bleed_tier = math.ceil( 3 * ( 1 - dist ) ) 
+		if bleed_tier < 1 then bleed_tier = 1 end
+		
+		v:ApplyEffect( "bleeding", bleed_tier, owner )
 	end
 
 	local dmg = DamageInfo()
@@ -458,7 +490,125 @@ function SWEP:Explode()
 
 	if IsValid( self.LastAttacker ) then
 		print( "Explo kaboom! Killer team: ", self.LastAttacker:SCPClass(), self.LastAttacker:SCPTeam() )
-		//dmg:SetAttacker( self.LastAttacker )
+	end
+end
+
+function SWEP:Leap()
+	if CLIENT then return end
+	
+	local owner = self:GetOwner()
+	if !owner:IsOnGround() then return end
+	
+	-- Воспроизводим звук атаки
+	self:PlayZombieSound( "attack" )
+	
+	local vel = owner:GetAimVector()
+	vel.z = math.max( vel.z, 0.3 )
+	vel:Normalize()
+	
+	owner:SetVelocity( vel * self.LeapPower )
+	
+	timer.Simple( 0.2, function()
+		if !IsValid( self ) or !self:CheckOwner() then return end
+		
+		local pos = owner:GetShootPos()
+		local trace = util.TraceLine( {
+			start = pos,
+			endpos = pos + owner:GetAimVector() * self.LeapRange,
+			filter = owner,
+			mask = MASK_SHOT
+		} )
+		
+		local ent = trace.Entity
+		if !IsValid( ent ) or !ent:IsPlayer() or !self:CanTargetPlayer( ent ) then return end
+		
+		local dmg = DamageInfo()
+		dmg:SetDamage( self.LeapDamage * self:GetUpgradeMod( "secondary_dmg", 1 ) )
+		dmg:SetDamageType( DMG_SLASH )
+		dmg:SetAttacker( owner )
+		
+		ent:TakeDamageInfo( dmg )
+		owner:EmitSound( "SCP0492.HitStrong" )
+		
+		if self.LifeSteal > 0 then
+			owner:AddHealth( math.ceil( self.LeapDamage * self.LifeSteal ) )
+		end
+	end )
+end
+
+function SWEP:ThrowRock()
+	if CLIENT then return end
+
+	local owner = self:GetOwner()
+	
+	-- Звук броска
+	self:PlayZombieSound( "attack" )
+	owner:DoAnimationEvent( ACT_GMOD_GESTURE_RANGE_ZOMBIE_SPECIAL )
+	
+	local projectile = ents.Create( "slc_0492_rock" )
+	projectile:SetPos( owner:GetShootPos() )
+	projectile:SetAngles( owner:GetAimVector():Angle() )
+	projectile:SetOwner( owner )
+	projectile:Spawn()
+
+	projectile.OnHit = function( this, tr )
+		if !IsValid( self ) or !self:CheckOwner() then return end
+
+		local ent = tr.Entity
+		if IsValid( ent ) and ent:IsPlayer() and self:CanTargetPlayer( ent ) then
+			local dmg = DamageInfo()
+			dmg:SetDamage( SLCRandom( self.RockDamage[1], self.RockDamage[2] ) * self:GetUpgradeMod( "primary_dmg", 1 ) )
+			dmg:SetDamageType( DMG_CLUB )
+			dmg:SetAttacker( owner )
+			
+			ent:TakeDamageInfo( dmg )
+		end
+	end
+	
+	-- Устанавливаем флаг броска для анимации
+	self.IsThrowingRockFlag = true
+	timer.Simple( 1, function()
+		if IsValid( self ) then
+			self.IsThrowingRockFlag = false
+		end
+	end )
+end
+
+function SWEP:IsThrowingRock()
+	return self.IsThrowingRockFlag or false
+end
+
+function SWEP:IsMoaning()
+	return true
+end
+
+function SWEP:IsInAttackAnim()
+	return self.AttackAnimTime and self.AttackAnimTime > CurTime()
+end
+
+function SWEP:GetAttackAnimTime()
+	return self.AttackAnimTime or 0
+end
+
+function SWEP:Shoot()
+	if CLIENT then return end
+
+	local owner = self:GetOwner()
+	local projectile = ents.Create( "slc_0492_projectile" )
+	projectile:SetPos( owner:GetShootPos() )
+	projectile:SetAngles( owner:GetAimVector():Angle() )
+	projectile:SetOwner( owner )
+	projectile:Spawn()
+
+	projectile.OnHit = function( this, tr )
+		if !IsValid( self ) or !self:CheckOwner() then return end
+
+		local pos = tr.HitPos
+		for i, v in ipairs( player.GetAll() ) do
+			if v:GetPos():DistToSqr( pos ) > self.ShotRadius or !self:CanTargetPlayer( v ) then continue end
+
+			v:TakeDamage( self.ShotDamage * self:GetUpgradeMod( "secondary_dmg", 1 ), owner, owner )
+		end
 	end
 end
 
@@ -488,6 +638,16 @@ function SWEP:OnUpgradeBought( name, active, group )
 		self.Overloads = self.Overloads + self:GetUpgradeMod( "overloads" )
 		self:GetOwner():SetSCPDisableOverload( false )
 	end
+end
+
+function SWEP:DataDump()
+	local data = {
+		zombie_type = self.ZombieData and self.ZombieData.name or "N/A"
+	}
+
+	self._DataDump = data
+
+	return data
 end
 
 local indicator = Material( "slc/hud/scp/0492/indicator.png", "smooth" )
@@ -524,47 +684,6 @@ function SWEP:DrawSCPHUD()
 	local _, th = draw.SimpleText( "SCP-049", "SCPHUDSmall", w * 0.5 + text_radius * cos, h * 0.5 + text_radius * sin, text_color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER )
 	draw.SimpleText( dist.."m", "SCPHUDSmall", w * 0.5 + text_radius * cos, h * 0.5 + text_radius * sin + th, text_color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER )
 end
-
-//Well, this was experimental version that used ellispe instead of circle, but it is kinda confusing. Uncomment if you want
-/*local indicator = Material( "slc/hud/scp/0492/indicator.png", "smooth" )
-function SWEP:DrawSCPHUD()
-	if self:GetProtection() >= CurTime() then return end
-
-	local scp = self:GetSCP049()
-	if !IsValid( scp ) or !scp:Alive() or scp:SCPTeam() != TEAM_SCP then return end
-
-	local scp_pos = self:GetSCP049Position()
-	local our_pos = self:GetOwner():GetPos()
-
-	scp_pos.z = 0
-	our_pos.z = 0
-
-	local w, h = ScrW(), ScrH()
-	local a, b = w * 0.45, h * 0.45
-	local ang = ( scp_pos - our_pos ):Angle().y
-	local theta = math.rad( ( LocalPlayer():EyeAngles().y - ang - 90 ) % 360 )
-
-	local sin = math.sin( theta )
-	local cos = math.cos( theta )
-
-	local radius = a * b / math.sqrt( a * a * sin * sin + b * b * cos * cos )
-	local x = radius * cos
-	local y = radius * sin
-
-	surface.SetDrawColor( 225, 25, 25, 200 )
-	surface.SetMaterial( indicator )
-
-	local rot = math.atan( -b * b * x / ( a * a * y ) )
-	if theta > 0 and theta < math.pi then
-		rot = rot - math.pi
-	end
-
-	local ex, ey = w * 0.5 + x, h * 0.5 + y
-	local size = w * 0.075
-	surface.DrawTexturedRectRotated( ex, ey, 2 * size, size, -math.deg( rot ) )
-
-	draw.SimpleText( "SCP-049", "SCPHUDSmall", ex, ey, Color( 255, 75, 75 ), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER )
-end*/
 
 --[[-------------------------------------------------------------------------
 SCP Hooks
@@ -610,7 +729,7 @@ SCPHook( "SCP0492", "PostEntityTakeDamage", function( ent, dmg )
 	if !IsValid( attacker ) or !attacker:IsPlayer() or attacker == ent then return end
 
 	local wep = ent:GetSCPWeapon()
-	if !IsValid( wep ) or wep:GetExplode() >= CurTime() then return end
+	if !IsValid( wep ) then return end
 
 	wep.LastAttacker = attacker
 end )
@@ -627,6 +746,54 @@ SCPHook( "SCP0492", "SLCButtonOverloaded", function( ply, btn, adv )
 		ply:SetSCPDisableOverload( true )
 	end
 end )
+
+--[[-------------------------------------------------------------------------
+Sound & Animation Hooks
+---------------------------------------------------------------------------]]
+if SERVER then
+	-- Хук для шагов
+	hook.Add( "PlayerFootstep", "SCP0492_Footsteps", function( ply, pos, foot, sound, volume, filter )
+		if ply:SCPClass() != CLASSES.SCP0492 then return end
+		
+		local wep = ply:GetSCPWeapon()
+		if !IsValid( wep ) then return end
+		
+		local zdata = wep:GetZombieData()
+		if !zdata or !zdata.sounds or !zdata.sounds.footstep then return end
+		
+		if math.random() > zdata.footstep_chance then return true end
+		
+		local sounds = zdata.sounds.footstep
+		local step_sound = sounds[math.random(#sounds)]
+		
+		ply:EmitSound( step_sound, zdata.footstep_volume or 70 )
+		
+		return true
+	end )
+	
+	-- Хук для звуков урона
+	hook.Add( "EntityTakeDamage", "SCP0492_PainSounds", function( ent, dmg )
+		if !IsValid( ent ) or !ent:IsPlayer() or ent:SCPClass() != CLASSES.SCP0492 then return end
+		if dmg:GetDamage() < 10 then return end
+		
+		local wep = ent:GetSCPWeapon()
+		if !IsValid( wep ) then return end
+		
+		if math.random() > 0.3 then return end
+		
+		wep:PlayZombieSound( "pain" )
+	end )
+	
+	-- Хук для звуков смерти
+	hook.Add( "DoPlayerDeath", "SCP0492_DeathSounds", function( ply, attacker, dmg )
+		if ply:SCPClass() != CLASSES.SCP0492 then return end
+		
+		local wep = ply:GetSCPWeapon()
+		if !IsValid( wep ) then return end
+		
+		wep:PlayZombieSound( "death" )
+	end )
+end
 
 --[[-------------------------------------------------------------------------
 Upgrade system
@@ -708,9 +875,9 @@ if CLIENT then
 	local hud_normal = SCPHUDObject( "SCP0492_normal" )
 	hud_normal:AddCommonSkills()
 
-	hud_normal:AddSkill( "light_attack" )
+	hud_normal:AddSkill( "rock" )
 		:SetButton( "attack" )
-		:SetMaterial( "slc/hud/scp/0492/light.png", "smooth" )
+		:SetMaterial( "slc/hud/scp/0492/heavy.png", "smooth" )
 		:SetCooldownFunction( "GetNextPrimaryFire" )
 
 	hud_normal:AddSkill( "heavy_attack" )
