@@ -56,6 +56,12 @@ SCI_MODELS_2 = {
 	"models/1000shells/sci/scientists_9.mdl",
 }
 
+SPEC_SCI_MODELS = {
+	"models/koz/lotr/gandalf/gandalf.mdl",
+	"models/vito.mdl",
+	"models/mango/player/vin_diesel.mdl",
+}
+
 GUARD_MODELS = {
 	"models/player/alski/security.mdl",
 	"models/player/alski/security2.mdl",
@@ -97,8 +103,7 @@ hook.Add( "SLCRegisterClassGroups", "BaseGroups", function()
 	AddSupportGroup( "mtf_ntf", 60, SPAWN_SUPPORT_MTF, -1, function()
 		SetRoundProperty( "mtfs_spawned", true )
 
-		local num = math.random( 3 )
-		PlayPA( string.format( "scp_lc/announcements/ntf_entered%i.ogg", num ), num == 1 and 25 or 12 )
+		PlayPA( "announcements/ntf_entered4.ogg", 24 )
 	end )
 
 	//AddSupportGroup( "mtf_fire", 25, SPAWN_SUPPORT_MTF )
@@ -113,7 +118,7 @@ hook.Add( "SLCRegisterClassGroups", "BaseGroups", function()
 			SetRoundProperty( "mtf_alpha_goc", true )
 		end
 
-		PlayPA( "scp_lc/announcements/alpha1_entered.ogg", 24 )
+		PlayPA( "announcements/alpha1_entered1.ogg", 24 )
 	end, function()
 		if GetRoundProperty( "goc_spawned" ) and !GetRoundProperty( "mtf_alpha_goc" ) then return true, true end
 		if GetRoundProperty( "mtf_alpha_spawned" ) then return false end
@@ -122,23 +127,29 @@ hook.Add( "SLCRegisterClassGroups", "BaseGroups", function()
 		return !IsValid( round ) or round:GetRemainingTime() <= round:GetTime() / 2
 	end )
 
-	AddSupportGroup("doom", 2, SPAWN_SUPPORT_DOOM, function(max)
+	AddSupportGroup("doom", 10, SPAWN_SUPPORT_DOOM, function(max)
 		return CVAR.slc_doom_amount and CVAR.slc_doom_amount:GetInt() or 1
 	end, function()
 		SetRoundProperty("doom_spawned", true)
 
 		PlayPA("announcements/doom_entered.ogg", 24)
 	end, function()
-		-- возвращает значение
+
 		return not GetRoundProperty("doom_spawned")
 	end)
 
-	AddSupportGroup( "ci", 30, SPAWN_SUPPORT_CI )
+	AddSupportGroup( "ci", 30, SPAWN_SUPPORT_CI, 16, function()
+		PlayPA("announcements/ci_entered.ogg", 24)
+	end)
 
-	AddSupportGroup( "sh", 10, SPAWN_SUPPORT_SH )
+	AddSupportGroup( "sh", 20, SPAWN_SUPPORT_SH, 12, function ()
+		PlayPA("announcements/sh_entered", 24)
+	end )
 
-	AddSupportGroup( "goc", 15, SPAWN_SUPPORT_GOC, -1, function()
+	AddSupportGroup( "goc", 15, SPAWN_SUPPORT_GOC, 8, function()
 		SetRoundProperty( "goc_spawned", true )
+
+		PlayPA("announcements/gok_entered", 24)
 
 		if !GetRoundProperty( "goc_device" ) then
 			local ent = ents.Create( "item_slc_goc_device" )
@@ -167,15 +178,6 @@ hook.Add("PlayerSpawn", "GOC_Device_Spawn_On_GOC_Player", function(ply)
 			ent.Dropped = 0
 			SetRoundProperty("goc_device", true)
 		end
-
-		-- local pos_vest = table.Random( GOC_VEST_SPAWN_POSITIONS )
-		-- local goc_vest = SpawnItem("func:vest:goc", pos_vest)
-		
-		-- if IsValid(goc_vest) then
-		-- 	goc_vest.Dropped = 0
-		-- 	SetRoundProperty("goc_vests_spawned", true)
-		-- end
-
 	end
 end)
 
@@ -198,6 +200,11 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		vest = nil,
 		max = 0,
 		tier = 0,
+		override = function( ply )
+			if ply:IsClassUnlocked( "veterand" ) then
+				return false
+			end
+		end,
 	} )
 
 	/*RegisterClass( "test1", "classd", CLASSD_MODELS, {
@@ -295,6 +302,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterClass( "ciagent", "classd", CLASSD_MODELS, {
 		team = TEAM_CI,
+		id_group = "ci",
 		weapons = { "weapon_taser" },
 		ammo = {},
 		chip = "jan",
@@ -341,7 +349,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		rng_effects = { "expd_rubber_bones", "expd_stamina_tweaks", "expd_revive", "expd_lifesteal", "expd_glass_cannon", "expd_speedy_gonzales",
 			"expd_reflect", "expd_invis", "expd_enderman" },
 		callback = function( ply, this )
-			ply:ApplyEffect( this.rng_effects[math.random( #this.rng_effects )] )
+			ply:ApplyEffect( this.rng_effects[SLCRandom( #this.rng_effects )] )
 		end
 	} )
 
@@ -395,6 +403,11 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		vest = nil,
 		max = 0,
 		tier = 0,
+		override = function( ply )
+			if ply:IsClassUnlocked( "sci" ) then
+				return false
+			end
+		end,
 	} )
 
 	RegisterClass( "sci", "sci", SCI_MODELS, {
@@ -507,6 +520,57 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		weight = 4,
 		persona = { team = TEAM_SCI, class = "sci" },
 	} )
+	
+	RegisterClass( "sci_prestige1", "sci", SPEC_SCI_MODELS, {
+		team = TEAM_SCI,
+		weapons = {},
+		ammo = {},
+		chip = "sci2",
+		omnitool = true,
+		health = 100,
+		walk_speed = 105,
+		run_speed = 230,
+		sanity = 100,
+		vest = nil,
+		max = 1,
+		tier = -1,
+		weight = 4,
+		holster_override = "item_slc_sci_abilities",
+		callback = function( ply, this )
+			-- Способность будет выбрана автоматически при инициализации оружия
+			timer.Simple(0.1, function()
+				if IsValid(ply) then
+					local wep = ply:GetWeapon("item_slc_sci_abilities")
+					if IsValid(wep) then
+						if SERVER then
+							local ability = wep:GetAbilityType()
+							local ability_names = {
+								[1] = "SPEED_BOOST",
+								[2] = "SLOW_SCPS", 
+								[3] = "SPY_WALLHACK"
+							}
+							PlayerMessage("ability_assigned_" .. ability_names[ability], ply)
+						end
+					end
+				end
+			end)
+		end
+	} )
+
+	RegisterClass( "administrator", "sci", "models/player/postal2_dude.mdl", {
+		team = TEAM_SCI,
+		weapons = {},
+		ammo = {},
+		chip = "administrator",
+		health = 140,
+		slowwalk_speed = 90,
+		walk_speed = 130,
+		run_speed = 240,
+		sanity = 125,
+		vest = nil,
+		max = 1,
+		tier = 4,
+	} )
 
 	--[[-------------------------------------------------------------------------
 	Guards
@@ -534,9 +598,9 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		ammo = {},
 		chip = "guard",
 		omnitool = true,
-		health = 100,
-		walk_speed = 105,
-		run_speed = 240,
+		health = 140,
+		walk_speed = 110,
+		run_speed = 245,
 		sanity = 100,
 		vest = nil,
 		max = 0,
@@ -562,6 +626,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterClass( "chief", "guard", GUARD_MODELS, {
 		team = TEAM_GUARD,
+		loadout = "pistol_high",
 		weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_cctv", "weapon_taser" },
 		ammo = {},
 		chip = "chief",
@@ -596,6 +661,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterClass( "guardmedic", "guard", GUARD_MODELS, {
 		team = TEAM_GUARD,
+		loadout = "pistol_mid",
 		weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_medkitplus", "weapon_taser" },
 		ammo = {},
 		chip = "guard",
@@ -612,6 +678,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterClass( "tech", "guard", GUARD_MODELS, {
 		team = TEAM_GUARD,
+		loadout = "pistol_mid",
 		weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_cctv", "item_slc_turret" },
 		ammo = {},
 		chip = "guard",
@@ -628,6 +695,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterClass( "cispy", "guard", GUARD_MODELS, {
 		team = TEAM_CI,
+		id_group = "ci",
 		loadout = "guard",
 		weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_cctv" },
 		ammo = {},
@@ -643,21 +711,22 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		select_group = "cispy",
 		persona = { team = TEAM_GUARD, class = "guard" },
 		skin = 4,
-		select_override = function( cur, total )
-			return cur < math.floor( total / 2 )
+		select_override = function( name, cur_class, cur_group, total )
+			return cur_group < math.floor( total / 2 )
 		end,
 	} )
 
 	RegisterClass( "lightcispy", "guard", GUARD_MODELS, {
 		team = TEAM_CI,
+		id_group = "ci",
 		loadout = "pistol_low",
 		weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_flashlight", "item_slc_battery" },
 		ammo = {},
 		chip = "guard",
 		omnitool = true,
-		health = 100,
-		walk_speed = 105,
-		run_speed = 240,
+		health = 140,
+		walk_speed = 110,
+		run_speed = 245,
 		sanity = 100,
 		vest = nil,
 		max = 2,
@@ -666,13 +735,14 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		select_group = "cispy",
 		persona = { team = TEAM_GUARD, class = "lightguard" },
 		skin = 4,
-		select_override = function( cur, total )
-			return cur < math.floor( total / 2 )
+		select_override = function( name, cur_class, cur_group, total )
+			return cur_group < math.floor( total / 2 )
 		end,
 	} )
 
 	RegisterClass( "heavycispy", "guard", GUARD_MODELS, {
 		team = TEAM_CI,
+		id_group = "ci",
 		loadout = "heavyguard",
 		weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_cctv" },
 		ammo = {},
@@ -689,15 +759,38 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		select_group = "cispy",
 		persona = { team = TEAM_GUARD, class = "heavyguard" },
 		skin = 4,
-		select_override = function( cur, total )
-			return cur < math.floor( total / 2 )
+		select_override = function( name, cur_class, cur_group, total )
+			return cur_group < math.floor( total / 2 )
 		end,
 	} )
 
+	-- RegisterClass( "guard_prestige", "guard", GUARD_MODELS, {
+	-- 	team = TEAM_GUARD,
+	-- 	loadout = "pistol_mid",
+	-- 	weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_fuse", "item_slc_door_blocker" },
+	-- 	ammo = {},
+	-- 	chip = "guard",
+	-- 	omnitool = true,
+	-- 	health = 100,
+	-- 	walk_speed = 100,
+	-- 	run_speed = 230,
+	-- 	sanity = 100,
+	-- 	vest = "guard",
+	-- 	max = 1,
+	-- 	tier = -1,
+	-- 	skin = 3,
+	-- 	weight = 4,
+	-- 	callback = function( ply, this )
+	-- 		local fuse = ply:GetWeapon( "item_slc_fuse" )
+	-- 		if !IsValid( fuse ) then return end
+
+	-- 		fuse:SetRating( SLCRandom( 3, 15 ) )
+	-- 	end
+	-- } )
 	RegisterClass( "guard_prestige", "guard", GUARD_MODELS, {
 		team = TEAM_GUARD,
-		loadout = "tech",
-		weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_fuse", "item_slc_door_blocker" },
+		loadout = "pistol_mid",
+		weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_door_blocker" },
 		ammo = {},
 		chip = "guard",
 		omnitool = true,
@@ -710,12 +803,25 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		tier = -1,
 		skin = 3,
 		weight = 4,
-		callback = function( ply, this )
-			local fuse = ply:GetWeapon( "item_slc_fuse" )
-			if !IsValid( fuse ) then return end
+		holster_override = "item_slc_fuse_repair",
+	} )
 
-			fuse:SetRating( math.random( 3, 15 ) )
-		end
+	RegisterClass( "ati", "guard", MTF_MODELS, {
+		team = TEAM_MTF,
+		loadout = "smg_mid",
+		weapons = { "weapon_slc_stunstick", "item_slc_radio", "item_slc_cctv", },
+		ammo = {},
+		chip = "mtf",
+		omnitool = true,
+		health = 115,
+		walk_speed = 100,
+		run_speed = 235,
+		sanity = 125,
+		vest = "guard_ati",
+		max = 1,
+		tier = -1,
+		weight = 1,
+		skin = 3,
 	} )
 
 	--[[-------------------------------------------------------------------------
@@ -778,7 +884,8 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "ntfmedic", "mtf_ntf", MTF_MODELS, {
 		team = TEAM_MTF,
-		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_thermal", "item_slc_medkitplus", { "item_slc_morphine", "item_slc_adrenaline" } },
+		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_thermal", "item_slc_medkitplus", { "item_slc_morphine", "item_slc_adrenaline", "item_slc_ephedrine",
+			"item_slc_hemostatic" } },
 		ammo = {},
 		chip = "mtf",
 		omnitool = true,
@@ -800,7 +907,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		ammo = {},
 		chip = "mtf",
 		omnitool = true,
-		health = 150,
+		health = 120,
 		walk_speed = 105,
 		run_speed = 240,
 		sanity = 125,
@@ -812,25 +919,31 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 	} )
 
 	RegisterSupportClass( "ntfcom", "mtf_ntf", MTF_MODELS, {
-		team = TEAM_MTF,
-		weapons = { "item_slc_commander_tablet", "item_slc_radio", "item_slc_cctv", "item_slc_gasmask", "item_slc_thermal" },
-		ammo = {},
-		chip = "com",
-		omnitool = true,
-		health = 115,
-		walk_speed = 120,
-		run_speed = 250,
-		sanity = 150,
-		vest = "ntfcom",
-		max = 1,
-		tier = 3,
-		backpack = "large",
-		spawn_protection = true,
-	} )
+        team = TEAM_MTF,
+        weapons = { "item_slc_commander_tablet", "item_slc_radio", "item_slc_cctv", "item_slc_gasmask", "item_slc_thermal", "item_slc_fuse" },
+        ammo = {},
+        chip = "com",
+        omnitool = true,
+        health = 115,
+        walk_speed = 120,
+        run_speed = 250,
+        sanity = 150,
+        vest = "ntfcom",
+        max = 1,
+        tier = 3,
+        backpack = "large",
+        spawn_protection = true,
+        callback = function( ply, this )
+            local fuse = ply:GetWeapon( "item_slc_fuse" )
+            if !IsValid( fuse ) then return end
+
+            fuse:SetRating(16)
+        end
+    } )
 
 	RegisterSupportClass( "ntfsniper", "mtf_ntf", MTF_MODELS, {
 		team = TEAM_MTF,
-		loadout = "sniper_mid",
+		//loadout = "sniper_mid",
 		weapons = { "item_slc_radio", "item_slc_gasmask" },
 		ammo = {},
 		chip = "mtf",
@@ -869,8 +982,8 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "alpha1sniper", "mtf_alpha", MTF_MODELS, {
 		team = TEAM_MTF,
-		loadout = "sniper_high",
-		weapons = { "item_slc_radio", "item_slc_cctv", "item_slc_heavymask", "item_slc_thermal", "cw_smoke_grenade" },
+		//loadout = "sniper_high",
+		weapons = { "item_slc_radio", "item_slc_cctv", "item_slc_heavymask", "item_slc_thermal", "cw_kk_ins2_nade_m18" },
 		ammo = {},
 		chip = "o5",
 		omnitool = true,
@@ -891,7 +1004,8 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "alpha1medic", "mtf_alpha", MTF_MODELS, {
 		team = TEAM_MTF,
-		weapons = { "item_slc_radio", "item_slc_cctv", "item_slc_heavymask", "item_slc_thermal", { "item_slc_morphine", "item_slc_adrenaline" }, "item_slc_medkitplus" },
+		weapons = { "item_slc_radio", "item_slc_cctv", "item_slc_heavymask", "item_slc_thermal", { "item_slc_morphine", "item_slc_adrenaline", "item_slc_ephedrine",
+			"item_slc_hemostatic" }, "item_slc_medkitplus" },
 		ammo = {},
 		chip = "o5",
 		omnitool = true,
@@ -911,8 +1025,8 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "alpha1com", "mtf_alpha", MTF_MODELS, {
 		team = TEAM_MTF,
-		weapons = { "item_slc_commander_tablet", "item_slc_radio", "item_slc_cctv", "item_slc_heavymask", "item_slc_thermal", "cw_frag_grenade" },
-		ammo = { cw_frag_grenade = 3 },
+		weapons = { "item_slc_commander_tablet", "item_slc_radio", "item_slc_cctv", "item_slc_heavymask", "item_slc_thermal", "cw_kk_ins2_nade_m67" },
+		ammo = { cw_kk_ins2_nade_m67 = 3 },
 		chip = "o5",
 		omnitool = true,
 		health = 160,
@@ -933,7 +1047,8 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 	--CI
 	RegisterSupportClass( "ci", "ci", CI_MODELS, {
 		team = TEAM_CI,
-		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_nvg", "cw_flash_grenade",  },
+		loadout = "rifle_low",
+		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_nvg", { "cw_kk_ins2_nade_m84", "cw_kk_ins2_nade_molotov" } },
 		ammo = {},
 		chip = "hacked4",
 		omnitool = true,
@@ -950,7 +1065,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "cisniper", "ci", CI_MODELS, {
 		team = TEAM_CI,
-		loadout = "sniper_low",
+		//loadout = "sniper_low",
 		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_nvg" },
 		ammo = {},
 		chip = "hacked4",
@@ -968,7 +1083,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "cicom", "ci", "models/player/1000shells/captan_ci.mdl", {
 		team = TEAM_CI,
-		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_nvg", "cw_frag_grenade" },
+		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_nvg", "cw_kk_ins2_nade_m67" },
 		ammo = {},
 		chip = "hacked5",
 		omnitool = true,
@@ -985,7 +1100,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "cimedic", "ci", CI_MODELS, {
 		team = TEAM_CI,
-		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_medkitplus", { "item_slc_morphine", "item_slc_adrenaline" } },
+		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_medkitplus", { "item_slc_morphine", "item_slc_adrenaline", "item_slc_ephedrine", "item_slc_hemostatic" } },
 		ammo = {},
 		chip = "hacked4",
 		omnitool = true,
@@ -1055,9 +1170,18 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 	goc_bgs[2] = 0
 	goc_bgs[3] = 0
 
+	local function goc_rdm( att, vic )
+		if att:SCPTeam() != TEAM_GOC then return end
+
+		local alpha = GetSupportGroup( "mtf_alpha" )
+		if !alpha[vic:SCPClass()] then return end
+
+		return true, false
+	end
+
 	RegisterSupportClass( "goc", "goc", "models/hassty/scp5k/goc/goc_bh.mdl", {
 		team = TEAM_GOC,
-		weapons = { "item_slc_goc_tablet", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", "cw_flash_grenade" },
+		weapons = { "item_slc_goc_tablet", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", { "cw_kk_ins2_nade_m84", "cw_kk_ins2_nade_anm14" } },
 		ammo = {},
 		chip = "goc",
 		omnitool = true,
@@ -1071,11 +1195,15 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		bodygroups = goc_bgs,
 		backpack = "large",
 		spawn_protection = true,
+		callback = function( ply, this )
+			ply:SetProperty( "rdm_override", goc_rdm )
+		end,
 	} )
 
 	RegisterSupportClass( "gocmedic", "goc", "models/hassty/scp5k/goc/goc_bm.mdl", {
 		team = TEAM_GOC,
-		weapons = { "item_slc_goc_tablet", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", "item_slc_medkitplus", { "item_slc_morphine", "item_slc_adrenaline" } },
+		weapons = { "item_slc_goc_tablet", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", "item_slc_medkitplus", { "item_slc_morphine", "item_slc_adrenaline",
+			"item_slc_ephedrine", "item_slc_hemostatic" } },
 		ammo = {},
 		chip = "goc",
 		omnitool = true,
@@ -1089,12 +1217,15 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		bodygroups = goc_bgs,
 		backpack = "large",
 		spawn_protection = true,
+		callback = function( ply, this )
+			ply:SetProperty( "rdm_override", goc_rdm )
+		end,
 	} )
 
 	RegisterSupportClass( "goccom", "goc", "models/hassty/scp5k/goc/goc_ph.mdl", {
 		team = TEAM_GOC,
-		weapons = { "item_slc_goc_tablet", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", "cw_smoke_grenade" },
-		ammo = { cw_smoke_grenade = 3 },
+		weapons = { "item_slc_goc_tablet", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", "cw_kk_ins2_nade_m18" },
+		ammo = { cw_kk_ins2_nade_m18 = 3 },
 		chip = "goc",
 		omnitool = true,
 		health = 130,
@@ -1108,7 +1239,58 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		bodygroups = goc_bgs,
 		backpack = "large",
 		spawn_protection = true,
+		callback = function( ply, this )
+			ply:SetProperty( "rdm_override", goc_rdm )
+		end,
 	} )
+
+	RegisterSupportClass( "gocsniper", "goc", "models/hassty/scp5k/goc/goc_bm.mdl", {
+		team = TEAM_GOC,
+		loadout = "sniper_high",
+		weapons = { "item_slc_goc_tablet", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", "cw_kk_ins2_nade_m18" },
+		ammo = {},
+		chip = "goc",
+		omnitool = true,
+		health = 125,
+		walk_speed = 110,
+		run_speed = 250,
+		sanity = 175,
+		vest = "goc",
+		max = 1,
+		tier = 3,
+		weight = 3,
+		bodygroups = goc_bgs,
+		backpack = "large",
+		spawn_protection = true,
+		callback = function( ply, this )
+			ply:SetProperty( "rdm_override", goc_rdm )
+		end,
+	} )
+
+	RegisterSupportClass( "gocheavy", "goc", "models/hassty/scp5k/goc/goc_bh.mdl", {
+		team = TEAM_GOC,
+		loadout = "heavy",
+		weapons = { "item_slc_goc_tablet", "item_slc_radio", "item_slc_heavymask", "item_slc_thermal", "cw_kk_ins2_nade_m67" },
+		ammo = { cw_kk_ins2_nade_m67 = 2 },
+		chip = "goc",
+		omnitool = true,
+		health = 150,
+		walk_speed = 105,
+		run_speed = 230,
+		sanity = 125,
+		vest = "gocheavy",
+		max = 1,
+		tier = 4,
+		weight = 3,
+		bodygroups = goc_bgs,
+		slots = 2,
+		backpack = "large",
+		spawn_protection = true,
+		callback = function( ply, this )
+			ply:SetProperty( "rdm_override", goc_rdm )
+		end,
+	} )
+
 	--[[-------------------------------------------------------------------------
 	SERPENTS HAND
 	---------------------------------------------------------------------------]]
@@ -1127,14 +1309,14 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "sh", "sh", "models/player/xuvon/xuvon_dz_base.mdl", {
 		team = TEAM_SH,
-		weapons = { "item_slc_radio", "item_slc_heavymask", "item_slc_thermal" },
+		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_thermal" },
 		ammo = {},
 		chip = "hacked4",
 		omnitool = true,
 		health = 120,
 		walk_speed = 110,
 		run_speed = 245,
-		sanity = 2000000,
+		sanity = 300,
 		vest = "sh",
 		max = 0,
 		tier = 2,
@@ -1145,14 +1327,15 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "shmedic", "sh", "models/player/xuvon/xuvon_dz_base.mdl", {
 		team = TEAM_SH,
-		weapons = { "item_slc_radio", "item_slc_heavymask", "item_slc_thermal" },
+		weapons = { "item_slc_radio", "item_slc_gasmask", "item_slc_thermal", "item_slc_medkitplus", { "item_slc_morphine", "item_slc_adrenaline",
+			"item_slc_ephedrine", "item_slc_hemostatic" } },
 		ammo = {},
 		chip = "hacked4",
 		omnitool = true,
 		health = 120,
 		walk_speed = 110,
 		run_speed = 245,
-		sanity = 2000000,
+		sanity = 300,
 		vest = "shmedic",
 		max = 2,
 		tier = 2,
@@ -1163,7 +1346,6 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 
 	RegisterSupportClass( "shheavy", "sh", "models/player/xuvon/xuvon_dz_base.mdl", {
 		team = TEAM_SH,
-		loadout = "heavy",
 		weapons = { "item_slc_radio", "item_slc_heavymask", "item_slc_nvg" },
 		ammo = {},
 		chip = "hacked4",
@@ -1171,10 +1353,10 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		health = 135,
 		walk_speed = 105,
 		run_speed = 230,
-		sanity = 2000000,
+		sanity = 300,
 		vest = "shheavy",
 		max = 1,
-		tier = 4,
+		tier = 3,
 		weight = 3,
 		slots = 2,
 		backpack = "medium",
@@ -1190,7 +1372,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		health = 130,
 		walk_speed = 120,
 		run_speed = 250,
-		sanity = 2000000,
+		sanity = 300,
 		vest = "shcom",
 		max = 1,
 		tier = 3,
@@ -1213,7 +1395,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		health = 600,
 		walk_speed = 150,
 		run_speed = 300,
-		sanity = 200000,
+		sanity = 10000,
 		stamina = 100000,
 		vest = "doom",
 		max = 1,
@@ -1239,6 +1421,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 			end)
 		end,
 	} )
+
 	RegisterSupportClass( "doomguyold", "doom", "models/kryptonite/doomguy/doomguy_pm.mdl", {
 		team = TEAM_DOOM,
 		loadout = "doom1",
@@ -1248,8 +1431,8 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		omnitool = true,
 		health = 700,
 		walk_speed = 120,
-		run_speed = 250,
-		sanity = 200000,
+		run_speed = 260,
+		sanity = 10000,
 		stamina = 100000,
 		vest = "doomold",
 		max = 1,
@@ -1267,7 +1450,7 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 					local wep = ply:GetWeapon("weapon_dredux_de_supershotgun")
 					if IsValid(wep) then
 						-- Установить патроны в магазине
-						wep:SetClip1(3000)
+						wep:SetClip1(3000) 
 					end
 					-- Дать патроны в резерв
 					ply:GiveAmmo(3000, "buckshot", true)
@@ -1276,7 +1459,6 @@ hook.Add( "SLCRegisterPlayerClasses", "BaseClasses", function()
 		end,
 	} )
 end )
-
 
 if CLIENT then
 	timer.Simple( 0, function()

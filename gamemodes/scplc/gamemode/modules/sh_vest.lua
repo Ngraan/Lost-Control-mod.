@@ -158,10 +158,12 @@ for i = 1, 16 do
 end
 
 local goc = table.Copy( goc_com )
-goc[1] = 1
+goc[3] = 1
+goc[6] = 1
+goc[7] = 1
 
 local goc_medic = table.Copy( goc_com )
-goc_medic[1] = 1
+goc_medic[3] = 1
 
 CI_VEST_MODELS = {
 	""
@@ -195,11 +197,12 @@ VEST.Register( "guard", { model = GUARD_MODELS, damage = { [DMG_BULLET] = 0.7, [
 VEST.Register( "specguard", { model = GUARD_MODELS, damage = { [DMG_BULLET] = 0.65, [DMG_FALL] = 1.35 }, durability = 75, mobility = 0.93, weight = 1.5, bodygroups = { vest = 1 } }, true, guard_callback )
 VEST.Register( "heavyguard", { model = GUARD_MODELS, damage = { [DMG_BULLET] = 0.6, [DMG_FALL] = 1.4 }, durability = 100, mobility = 0.91, weight = 2, bodygroups = { vest = 1, helmet = 1, armour = 1, nvg = 0 } }, true, guard_callback )
 VEST.Register( "guard_medic", { model = "models/scp/guard_med.mdl", damage = { [DMG_BULLET] = 0.63, [DMG_FALL] = 1.37 }, durability = 75, mobility = 0.92, weight = 1.5 } )
+VEST.Register( "guard_ati", { model = "models/munch/ctsfo/ctfsopm.mdl", damage = { [DMG_BULLET] = 0.58, [DMG_FALL] = 1.5 }, durability = 100, mobility = 0.90, weight = 2.0 } )
 
 VEST.Register( "ntf", { model = "models/alski/mtfsupport/mtf1.mdl", damage = { [DMG_BULLET] = 0.55, [DMG_FALL] = 1.45 }, durability = 100, mobility = 0.87, weight = 3 } )
 VEST.Register( "mtf_medic", { model = "models/alski/mtfsupport/mtf_medyk.mdl", damage = { [DMG_BULLET] = 0.55, [DMG_FALL] = 1.45 }, durability = 100, mobility = 0.89, weight = 2 } )
 VEST.Register( "ntfcom", { model = "models/scp/captain.mdl", damage = { [DMG_BULLET] = 0.5, [DMG_FALL] = 1.5 }, durability = 100, mobility = 0.85, weight = 3.5 } )
-VEST.Register( "ntf_heavy", { model = "models/arty/codmw2022/sp/shadow company/elite 3/grunt_pm.mdl", damage = { [DMG_SHOCK] = 0.01, [DMG_BULLET] = 0.40, [DMG_FALL] = 1.50 }, durability = 125, mobility = 0.85, weight = 4.0 } )
+VEST.Register( "ntf_heavy", { model = "models/arty/codmw2022/sp/shadow company/elite 3/grunt_pm.mdl", damage = { [DMG_SHOCK] = 0.01, [DMG_BULLET] = 0.35, [DMG_FALL] = 1.50 }, durability = 130, mobility = 0.85, weight = 4.0 } )
 
 VEST.Register( "alpha1", { model = "models/alski/mtfsupport/saper_mtf.mdl", damage = { [DMG_BULLET] = 0.35, [DMG_FALL] = 1.65 }, durability = 150, mobility = 0.8, weight = 5 } )
 
@@ -208,14 +211,15 @@ VEST.Register( "cimedic", { model = "models/player/alski/ci/ci_medyk.mdl", damag
 VEST.Register( "cicom", { model = "models/player/alski/ci/ci_soldier.mdl", damage = { [DMG_BULLET] = 0.45, [DMG_FALL] = 1.55 }, durability = 110, mobility = 0.81, weight = 4.5, bodygroups = { helmet = 2, head = "?" } } )
 VEST.Register( "ciheavy", { model = "models/player/cheddar/chaos_insurgency/chaos_insurgency_juggernaut.mdl", damage = { [DMG_SHOCK] = 0.01, [DMG_BULLET] = 0.35, [DMG_FALL] = 1.6 }, durability = 125, mobility = 0.75, weight = 4.5, bodygroups = { helmet = 0, head = "?" } } )
 
-VEST.Register( "sh", { model = "models/player/xuvon/xuvon_dz_base.mdl", damage = { [DMG_BULLET] = 0.5, [DMG_FALL] = 1.3 }, durability = 110, mobility = 0.84, weight = 3.5, bodygroups = sh } )
-VEST.Register( "shmedic", { model = "models/player/xuvon/xuvon_dz_base.mdl", damage = { [DMG_BULLET] = 0.5, [DMG_FALL] = 1.3 }, durability = 110, mobility = 0.84, weight = 3.5, bodygroups = sh_medic } )
-VEST.Register( "shcom", { model = "models/player/xuvon/xuvon_dz_base.mdl", damage = { [DMG_BULLET] = 0.45, [DMG_FALL] = 1.35 }, durability = 110, mobility = 0.81, weight = 4.5, bodygroups = sh_com } )
-VEST.Register( "shheavy", { model = "models/player/xuvon/xuvon_dz_base.mdl", damage = { [DMG_SHOCK] = 0.01, [DMG_BULLET] = 0.35, [DMG_FALL] = 1.6 }, durability = 125, mobility = 0.75, weight = 4.5, bodygroups = sh_heavy } )
+VEST.Register( "sh", { model = "models/player/xuvon/xuvon_dz_base.mdl", damage = { [DMG_BULLET] = 0.55, [DMG_FALL] = 1.3 }, durability = 110, mobility = 0.84, weight = 3.5, bodygroups = sh } )
+VEST.Register( "shmedic", { model = "models/player/xuvon/xuvon_dz_base.mdl", damage = { [DMG_BULLET] = 0.55, [DMG_FALL] = 1.3 }, durability = 110, mobility = 0.84, weight = 3.5, bodygroups = sh_medic } )
+VEST.Register( "shcom", { model = "models/player/xuvon/xuvon_dz_base.mdl", damage = { [DMG_BULLET] = 0.5, [DMG_FALL] = 1.35 }, durability = 110, mobility = 0.81, weight = 4.5, bodygroups = sh_com } )
+VEST.Register( "shheavy", { model = "models/player/xuvon/xuvon_sh_re_base.mdl", damage = { [DMG_SHOCK] = 0.3, [DMG_BULLET] = 0.4, [DMG_FALL] = 1.4 }, durability = 120, mobility = 0.78, weight = 4.5, bodygroups = sh_heavy } )
 
 VEST.Register( "goc", { model = "models/hassty/scp5k/goc/goc_bh.mdl", damage = { [DMG_BULLET] = 0.4, [DMG_FALL] = 1.4 }, durability = 90, mobility = 0.85, weight = 3.5, bodygroups = goc } )
 VEST.Register( "gocmedic", { model = "models/hassty/scp5k/goc/goc_bm.mdl", damage = { [DMG_BULLET] = 0.4, [DMG_FALL] = 1.4 }, durability = 75, mobility = 0.87, weight = 3, bodygroups = goc_medic } )
 VEST.Register( "goccom", { model = "models/hassty/scp5k/goc/goc_ph.mdl", damage = { [DMG_BULLET] = 0.38, [DMG_FALL] = 1.4 }, durability = 90, mobility = 0.83, weight = 4, bodygroups = goc_com } )
+VEST.Register( "gocheavy", { model = "models/player/cheddar/goc/goc_soldier2.mdl", damage = { [DMG_SHOCK] = 0.01, [DMG_BULLET] = 0.3, [DMG_FALL] = 1.6 }, durability = 140, mobility = 0.75, weight = 4.5 } )
 
 VEST.Register( "doom", { model = "models/pechenko_121/doomslayer.mdl", damage = { [DMG_POISON] = 0.2, [DMG_BURN] = 0.1, [DMG_SHOCK] = 0.01, [DMG_ENERGYBEAM] = 0.01, [DMG_BULLET] = 0.35, [DMG_FALL] = 0 }, durability = 100000, mobility = 0.8, weight = 5 } )
 VEST.Register( "doomold", { model = "models/kryptonite/doomguy/doomguy_pm.mdl", damage = { [DMG_POISON] = 0.2, [DMG_BURN] = 0.1, [DMG_SHOCK] = 0.01, [DMG_ENERGYBEAM] = 0.01, [DMG_BULLET] = 0.35, [DMG_FALL] = 0 }, durability = 100000, mobility = 0.8, weight = 5, bodygroups = doom } )

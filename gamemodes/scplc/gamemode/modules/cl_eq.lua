@@ -37,6 +37,15 @@ EQ_ACTIONS = {
 		args = "slc_escort"
 	},
 	{
+		name = "capture",
+		material = GetMaterial( "hud/capture.png", "smooth" ),
+		can_see = function()
+			return SCPTeams.CanCapture( LocalPlayer():SCPTeam(), true )
+		end,
+		callback = cmd_func,
+		args = "slc_capture"
+	},
+	{
 		name = "gatea",
 		material = GetMaterial( "slc/hud/explosion.png", "smooth" ),
 		can_see = function()
@@ -46,6 +55,16 @@ EQ_ACTIONS = {
 		callback = cmd_func,
 		args = "slc_destroy_gatea"
 	},
+	-- {
+	-- 	name = "gateb",
+	-- 	material = GetMaterial( "slc/hud/explosion.png", "smooth" ),
+	-- 	can_see = function()
+	-- 		local class_data = GetClassData( LocalPlayer():SCPClass() )
+	-- 		return class_data and class_data.support
+	-- 	end,
+	-- 	callback = cmd_func,
+	-- 	args = "slc_destroy_gateb"
+	-- },
 }
 
 --[[-------------------------------------------------------------------------

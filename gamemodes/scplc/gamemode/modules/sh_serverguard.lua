@@ -238,6 +238,26 @@ end;
 
 serverguard.command.Add(command);
 
+-- Explode gate B
+
+-- local command = {};
+
+-- command.help				= "Destroy gate B";
+-- command.command 			= "destroygateb";
+-- command.arguments			= {};
+-- command.permissions			= "destroygateb";
+
+-- function command:Execute(player, silent, arguments)
+-- 	ExplodeGateB()
+
+-- 	if (!silent) then
+-- 		serverguard.Notify(player, SERVERGUARD.NOTIFY.GREEN, serverguard.player:GetName(player), SERVERGUARD.NOTIFY.WHITE, " triggered Gate B destroy");
+-- 	end;
+-- end;
+
+
+serverguard.command.Add(command);
+
 -- Remove player Data
 
 local command = {};

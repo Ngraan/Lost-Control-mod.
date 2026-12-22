@@ -1,4 +1,5 @@
 local draw_escort_zones
+local draw_capture_zones
 
 --[[-------------------------------------------------------------------------
 HUD Scaling
@@ -89,6 +90,15 @@ hook.Add( "SLCRegisterSettings", "SLCHUDSettings", function()
 			end
 		end
 	} )
+	RegisterSettingsEntry( "hud_capture", "switch", true, {
+		callback = function( value, name )
+			if value then
+				hook.Add( "PostDrawOpaqueRenderables", "SLCCaptureZones", draw_capture_zones )
+			else
+				hook.Remove( "PostDrawOpaqueRenderables", "SLCCaptureZones" )
+			end
+		end
+	} )
 end )
 
 function GetHUDScale()
@@ -128,6 +138,7 @@ local MATS = {
 	button = Material( "slc/hud/key.png", "smooth" ),
 	escape_blocked = Material( "slc/hud/escape_blocked.png", "smooth" ),
 	escort_marker = Material( "slc/misc/escort_marker.png", "smooth" ),
+	capture_marker = Material( "slc/misc/escort_marker.png", "smooth" ),
 }
 
 local COLOR = {
@@ -790,4 +801,72 @@ end
 hook.Add( "SLCSettingsLoaded", "SLCEscortZones", function()
 	if !GetSettingsValue( "hud_escort" ) then return end
 	hook.Add( "PostDrawOpaqueRenderables", "SLCEscortZones", draw_escort_zones )
+end )
+
+function draw_capture_zones()
+	local ply = LocalPlayer()
+	local t = ply:SCPTeam()
+
+	-- Проверяем, может ли текущая команда игрока быть захвачена
+	if !SCPTeams.CanBeCaptured( t, true ) then return end
+
+	local teams = {}
+
+	-- Находим все команды, которые могут захватить текущую команду игрока
+	for i, v in ipairs( SCPTeams.GetAll() ) do
+		if SCPTeams.CanCapture( v, t ) then
+			teams[v] = true
+		end
+	end
+
+	local color = Color( 200, 0, 0 )
+	local done = {}
+
+	for k, v in pairs( teams ) do
+		local pos = _G["POS_CAPTURE_"..SCPTeams.GetName( k )] or POS_CAPTURE
+		if done[pos] then continue end
+		done[pos] = true
+
+		local p_mid = ( pos[1] + pos[2] ) / 2
+		p_mid.z = pos[1].z + 10
+
+		local dist = ply:GetPos():Distance( p_mid )
+		if dist > 1000 then continue end
+
+		local alpha = math.Clamp( ( 1000 - dist ) / 500, 0, 1 )
+		local alpha2 = math.Clamp( ( dist - 200 ) / 200, 0, 1 )
+
+		local dx = p_mid.x - pos[1].x
+		local dy = p_mid.y - pos[1].y
+
+		surface.SetAlphaMultiplier( alpha )
+
+		cam.Start3D2D( p_mid, pos[3] or angle_zero, 1 )
+			surface.SetDrawColor( color )
+			draw_stripped_box( -dx, -dy, dx * 2, dy * 2, 30, 10, 8 )
+		cam.End3D2D()
+
+		local ang = Angle( 0, 0, 90 )
+		
+		ang.y = ( ply:GetPos() - p_mid ):Angle().y + 90
+
+		if alpha2 < alpha then
+			surface.SetAlphaMultiplier( alpha2 )
+		end
+
+		cam.Start3D2D( p_mid + Vector( 0, 0, 80 ), ang, 0.333 )
+			surface.SetDrawColor( 255, 255, 255, 100 )
+			surface.SetMaterial( MATS.capture_marker )
+			surface.DrawTexturedRect( -10, 30, 20, 200 )
+
+			draw.SimpleText( LANG.MISC.capture_zone or "CAPTURE ZONE", "SCPHUDVBig", 0, 0, Color( 255, 255, 255 ), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER )
+		cam.End3D2D()
+
+		surface.SetAlphaMultiplier( 1 )
+	end
+end
+
+hook.Add( "SLCSettingsLoaded", "SLCCaptureZones", function()
+	if !GetSettingsValue( "hud_capture" ) then return end
+	hook.Add( "PostDrawOpaqueRenderables", "SLCCaptureZones", draw_capture_zones )
 end )

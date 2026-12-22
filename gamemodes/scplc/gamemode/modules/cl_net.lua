@@ -26,7 +26,8 @@ net.Receive( "SCPList", function( len )
 	ShowSCPs = {}
 	SCPStats = {}
 
-	local lang = _LANG.english.CLASSES
+	local lang_tab = _LANG[_LANG_DEFAULT] or _LANG.english
+	local lang = lang_tab.CLASSES
 	local numbers = {}
 
 	for i, v in ipairs( data ) do
@@ -183,6 +184,10 @@ net.Receive( "RoundInfo", function( len )
 
 		SLCWindowAlert()
 	end
+end )
+
+net.Receive( "SLCRoundProperties", function( len )
+	ROUND.properties[net.ReadString()] = net.ReadTable()[1]
 end )
 
 net.Receive( "SCPHooks", function( len )

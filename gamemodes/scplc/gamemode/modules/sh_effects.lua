@@ -20,7 +20,7 @@ data = {
 
 function EFFECTS.RegisterEffect( name, data )
 	local num_tiers = data.max_tier or #data.tiers
-	local tiers = data.tiers
+	local tiers = data.tiers or {}
 
 	for i = 1, num_tiers do
 		local tier = table.Copy( tiers[i] or tiers.all or {} )
@@ -483,8 +483,8 @@ EFFECTS.RegisterEffect( "heavy_bleeding", {
 	finish = function( self, ply, tier, args, interrupt, all )
 		if CLIENT or !interrupt or all then return end
 		
-		ply:AddTimer( "reopen_wound", math.random( 30, 120 ), 1, function()
-			if !ply:HasEffect( "heavy_bleeding" ) and math.random( 1, 100 ) <= 50 / args[2] then
+		ply:AddTimer( "reopen_wound", SLCRandom( 30, 120 ), 1, function()
+			if !ply:HasEffect( "heavy_bleeding" ) and SLCRandom( 1, 100 ) <= 50 / args[2] then
 				ply:ApplyEffect( "heavy_bleeding", args[1], args[2] + 1 )
 			end
 		end )
@@ -604,6 +604,95 @@ if CLIENT then
 
 	AddSounds( "SLCEffects.Choke", "scp_lc/effects/choke/cough%i.ogg", 0, 1, { 90, 110 }, CHAN_STATIC, 1, 3 )
 end
+--[[-------------------------------------------------------------------------
+Cold Slow Effect (Universal freezing/slowing effect)
+---------------------------------------------------------------------------]]
+EFFECTS.RegisterEffect("cold_slow", {
+	duration = 5,
+	stacks = 2,
+	finish_type = 1,
+	tiers = {
+		{ icon = Material("slc/hud/effects/cold_slow1.png") },
+		{ icon = Material("slc/hud/effects/cold_slow2.png") },
+		{ icon = Material("slc/hud/effects/cold_slow3.png") },
+	},
+	cantarget = scp_spec_filter,
+	begin = function(self, ply, tier, args, refresh, decrease)
+		if SERVER then
+			ply:PopSpeed("SLC_ColdSlow")
+			
+			-- Tier 1: -5% speed, Tier 2: -10% speed, Tier 3: -15% speed
+			local slow_percent = tier * 0.05
+			local speed_mod = 1 - slow_percent
+			
+			ply:PushSpeed(speed_mod, speed_mod, -1, "SLC_ColdSlow", 1)
+		end
+		
+		if CLIENT then
+			if tier == 1 then
+				surface.PlaySound("ambient/water/drip1.wav")
+			elseif tier == 2 then
+				surface.PlaySound("ambient/water/drip2.wav")
+			elseif tier == 3 then
+				surface.PlaySound("physics/glass/glass_impact_bullet1.wav")
+			end
+		end
+	end,
+	finish = function(self, ply, tier, args, interrupt)
+		if SERVER then
+			ply:PopSpeed("SLC_ColdSlow")
+		end
+	end,
+	think = function(self, ply, tier, args)
+		if CLIENT and tier >= 3 then
+			local dlight = DynamicLight(ply:EntIndex())
+			if dlight then
+				dlight.pos = ply:GetPos() + Vector(0, 0, 40)
+				dlight.r = 150
+				dlight.g = 200
+				dlight.b = 255
+				dlight.brightness = 1
+				dlight.decay = 1000
+				dlight.size = 128
+				dlight.dietime = CurTime() + 0.1
+			end
+		end
+	end,
+	wait = 0.5,
+})
+
+if CLIENT then
+	local cold_overlay = Material("effects/water_warp01")
+	
+	hook.Add("SLCScreenMod", "ColdSlowEffect", function(data)
+		local ply = LocalPlayer()
+		if !ply.HasEffect or !ply:HasEffect("cold_slow") then return end
+		
+		local tier = ply:GetEffectTier("cold_slow")
+		if tier <= 0 then return end
+		
+		local blue_mod = tier * 0.03
+		data.add_b = data.add_b + blue_mod
+		
+		if tier >= 2 then
+			data.colour = data.colour - 0.1 * (tier - 1)
+		end
+	end)
+	
+
+	hook.Add("DrawOverlay", "ColdSlowFrost", function()
+		local ply = LocalPlayer()
+		if !ply.HasEffect or ply:GetEffectTier("cold_slow") < 3 then return end
+		
+		render.UpdateScreenEffectTexture()
+		
+		cold_overlay:SetFloat("$refractamount", 0.02)
+		cold_overlay:SetVector("$refracttint", Vector(0.7, 0.85, 1))
+		
+		render.SetMaterial(cold_overlay)
+		render.DrawScreenQuad()
+	end)
+end
 
 --[[-------------------------------------------------------------------------
 Radiation
@@ -620,7 +709,7 @@ EFFECTS.RegisterEffect( "radiation", {
 			ply:EmitSound( "SLCEffects.Radiation" )
 		end
 
-		return math.random() * 0.15 + 0.05
+		return SLCRandom() * 0.15 + 0.05
 	end,
 	wait = 1,
 } )
@@ -1091,7 +1180,7 @@ EFFECTS.RegisterEffect( "scp009", {
 		local radius = 50 ^ 2
 
 		for i, v in ipairs( player.GetAll() ) do
-			if math.random( 4 ) < 4 and !v:HasEffect( "scp009" ) and v:GetPos():DistToSqr( pos ) <= radius then
+			if SLCRandom( 4 ) < 4 and !v:HasEffect( "scp009" ) and v:GetPos():DistToSqr( pos ) <= radius then
 				v:ApplyEffect( "scp009", self.attacker, self.team )
 			end
 		end
@@ -1108,9 +1197,7 @@ EFFECTS.RegisterEffect( "electrical_shock", {
 	tiers = {
 		{ icon = Material( "slc/hud/effects/electrical_shock.png" ) },
 	},
-	cantarget = function( ply )
-		if !scp_spec_filter( ply ) then return false end
-	end,
+	cantarget = scp_spec_filter,
 	begin = function( self, ply, tier, args, refresh )
 		if SERVER then
 			ply:PushSpeed( 0.2, 0.2, -1, "SLC_ElectricalShock", 1 )
@@ -1125,6 +1212,312 @@ EFFECTS.RegisterEffect( "electrical_shock", {
 		end
 	end,
 } )
+
+--[[-------------------------------------------------------------------------
+Ephedrine (speed)
+---------------------------------------------------------------------------]]
+EFFECTS.RegisterEffect( "ephedrine", {
+	duration = 60,
+	stacks = 0,
+	tiers = {
+		{ icon = Material( "slc/items/ephedrine.png" ) },
+	},
+	cantarget = scp_spec_filter,
+	begin = function( self, ply, tier, args, refresh )
+		if SERVER then
+			ply:PushSpeed( args[1], args[1], -1, "SLC_EphedrineBoost", 1 )
+		end
+	end,
+	finish = function( self, ply, tier, args, interrupt )
+		if SERVER then
+			ply:PopSpeed( "SLC_EphedrineBoost" )
+		end
+	end,
+	ignore500 = true,
+} )
+
+--[[-------------------------------------------------------------------------
+Hemostatic
+---------------------------------------------------------------------------]]
+EFFECTS.RegisterEffect( "hemostatic", {
+	duration = 5,
+	stacks = 0,
+	tiers = {
+		{ icon = Material( "slc/items/hemostatic.png" ) },
+	},
+	cantarget = scp_spec_filter,
+	begin = function( self, ply, tier, args, refresh )
+		self.duration = args[1]
+	end,
+	think = function( self, ply, tier, args )
+		if CLIENT then return end
+
+		if ply:HasEffect( "bleeding" ) then
+			ply:RemoveEffect( "bleeding" )
+		end
+
+		if ply:HasEffect( "heavy_bleeding" ) then
+			ply:RemoveEffect( "heavy_bleeding" )
+		end
+	end,
+	wait = 1,
+	ignore500 = true,
+} )
+
+--[[-------------------------------------------------------------------------
+Antidote
+---------------------------------------------------------------------------]]
+EFFECTS.RegisterEffect( "antidote", {
+	duration = 5,
+	stacks = 0,
+	tiers = {
+		{ icon = Material( "slc/items/antidote.png" ) },
+	},
+	cantarget = scp_spec_filter,
+	begin = function( self, ply, tier, args, refresh )
+		self.duration = args[1]
+	end,
+	think = function( self, ply, tier, args )
+		if CLIENT then return end
+
+		if ply:HasEffect( "poison" ) then
+			ply:RemoveEffect( "poison" )
+		end
+
+		if ply:HasEffect( "poison_syringe" ) then
+			ply:RemoveEffect( "poison_syringe" )
+		end
+	end,
+	wait = 1,
+	ignore500 = true,
+} )
+
+--[[-------------------------------------------------------------------------
+Poison (syringe)
+---------------------------------------------------------------------------]]
+EFFECTS.RegisterEffect( "poison_syringe", {
+	duration = 60,
+	stacks = 0,
+	tiers = {
+		{ icon = Material( "slc/hud/effects/poison_alt.png" ) },
+	},
+	cantarget = scp_spec_filter,
+	begin = function( self, ply, tier, args, refresh )
+		if !IsValid( args[1] ) or !args[1]:IsPlayer() then return end
+		if args[2] > self.args[2] then
+			self.args[2] = args[2]
+		end
+
+		if args[3] < self.args[3] then
+			self.args[3] = args[3]
+		end
+
+		self.args[1] = args[1]
+		self.args[4] = args[1]:TimeSignature()
+	end,
+	think = function( self, ply, tier, args )
+		if CLIENT then return end
+
+		local att = args[1]
+		local dmg = DamageInfo()
+
+		dmg:SetDamage( args[2] )
+		dmg:SetDamageType( DMG_DIRECT )
+
+		if IsValid( att ) and att:IsPlayer() and att:CheckSignature( args[4] ) then
+			dmg:SetAttacker( att )
+		end
+
+		ply:TakeDamageInfo( dmg )
+
+		return args[3]
+	end,
+	wait = 1,
+} )
+--[[-------------------------------------------------------------------------
+Fuse Repair Cooldown Effect
+---------------------------------------------------------------------------]]
+EFFECTS.RegisterEffect("fuse_repair_cooldown", {
+	duration = 45,
+	stacks = 0,
+	tiers = {
+		{ icon = Material("slc/items/fuse.png") },
+	},
+	cantarget = scp_spec_filter,
+	begin = function(self, ply, tier, args, refresh)
+		if CLIENT then
+			surface.PlaySound("buttons/button10.wav")
+		end
+	end,
+	finish = function(self, ply, tier, args, interrupt)
+		if CLIENT and !interrupt then
+			surface.PlaySound("buttons/button9.wav")
+			
+			local lang_table = LANG.WEAPONS and LANG.WEAPONS.FUSE_REPAIR or {}
+			local msg = lang_table.ready_message or "Fuse Repair is ready!"
+			chat.AddText(Color(255, 210, 0), msg)
+		end
+	end,
+	ignore500 = true,
+})
+
+--[[-------------------------------------------------------------------------
+Corpse Eater Cooldown Effect
+---------------------------------------------------------------------------]]
+EFFECTS.RegisterEffect("corpse_eater_cooldown", {
+	duration = 30,
+	stacks = 0,
+	tiers = {
+		{ icon = Material("slc/hud/effects/bleeding3.png") },
+	},
+	cantarget = scp_spec_filter,
+	begin = function(self, ply, tier, args, refresh)
+		if CLIENT then
+			surface.PlaySound("npc/barnacle/barnacle_gulp1.wav")
+		end
+	end,
+	finish = function(self, ply, tier, args, interrupt)
+		if CLIENT and !interrupt then
+			surface.PlaySound("npc/barnacle/barnacle_digesting1.wav")
+			
+			local lang_table = LANG.WEAPONS and LANG.WEAPONS.CORPSE_EATER or {}
+			local msg = lang_table.ready_message or "Corpse Eater is ready!"
+			chat.AddText(Color(125, 225, 125), msg)
+		end
+	end,
+	ignore500 = true,
+})
+
+--[[-------------------------------------------------------------------------
+Clothes Changer Cooldown Effect
+---------------------------------------------------------------------------]]
+EFFECTS.RegisterEffect("clothes_changer_cooldown", {
+	duration = 240,
+	stacks = 0,
+	tiers = {
+		{ icon = Material("slc/hud/effects/spawn_protection.png") },
+	},
+	cantarget = scp_spec_filter,
+	begin = function(self, ply, tier, args, refresh)
+		if CLIENT then
+			surface.PlaySound("items/ammopickup.wav")
+		end
+	end,
+	finish = function(self, ply, tier, args, interrupt)
+		if CLIENT and !interrupt then
+			surface.PlaySound("items/ammopickup.wav")
+			
+			local lang_table = LANG.WEAPONS and LANG.WEAPONS.CLOTHES_CHANGER or {}
+			local msg = lang_table.ready_message or "Clothes Changer is ready!"
+			chat.AddText(Color(215, 255, 45), msg)
+		end
+	end,
+	ignore500 = true,
+})
+
+EFFECTS.RegisterEffect("clothes_changer_id", {
+	duration = 180, -- По умолчанию 180 секунд, будет переопределено
+	stacks = 0,
+	tiers = {
+		{ icon = Material("slc/hud/effects/spawn_protection.png") },
+	},
+	cantarget = scp_spec_filter,
+	begin = function(self, ply, tier, args, refresh)
+		-- args[1] содержит длительность маскировки
+		if args[1] and isnumber(args[1]) then
+			self.duration = args[1]
+		end
+		
+		if CLIENT then
+			surface.PlaySound("items/gift_pickup.wav")
+		end
+	end,
+	finish = function(self, ply, tier, args, interrupt)
+		if CLIENT and !interrupt then
+			surface.PlaySound("items/gift_drop.wav")
+			
+			local lang_table = LANG.WEAPONS and LANG.WEAPONS.CLOTHES_CHANGER or {}
+			local msg = lang_table.id_end or "Your disguise has worn off!"
+			chat.AddText(Color(215, 255, 45), msg)
+		end
+	end,
+	ignore500 = true,
+})
+
+--[[-------------------------------------------------------------------------
+Sci Abilities Cooldown Effects
+---------------------------------------------------------------------------]]
+EFFECTS.RegisterEffect("sci_ability_speed_cooldown", {
+	duration = 120,
+	stacks = 0,
+	tiers = {
+		{ icon = Material("slc/hud/effects/spawn_protection.png") },
+	},
+	cantarget = scp_spec_filter,
+	begin = function(self, ply, tier, args, refresh)
+		if CLIENT then
+			surface.PlaySound("items/battery_pickup.wav")
+		end
+	end,
+	finish = function(self, ply, tier, args, interrupt)
+		if CLIENT and !interrupt then
+			surface.PlaySound("items/suitchargeok1.wav")
+			
+			local lang_table = LANG.WEAPONS and LANG.WEAPONS.SCI_ABILITY or {}
+			local msg = (lang_table.speed_boost or "Speed Boost") .. " " .. (lang_table.ready_message or "is ready!")
+			chat.AddText(Color(125, 225, 255), msg)
+		end
+	end,
+	ignore500 = true,
+})
+
+EFFECTS.RegisterEffect("sci_ability_slow_cooldown", {
+	duration = 120,
+	stacks = 0,
+	tiers = {
+		{ icon = Material("slc/hud/effects/fracture.png") },
+	},
+	cantarget = scp_spec_filter,
+	begin = function(self, ply, tier, args, refresh)
+		if CLIENT then
+			surface.PlaySound("weapons/physcannon/energy_sing_explosion2.wav")
+		end
+	end,
+	finish = function(self, ply, tier, args, interrupt)
+		if CLIENT and !interrupt then
+			surface.PlaySound("items/suitchargeok1.wav")
+			
+			local lang_table = LANG.WEAPONS and LANG.WEAPONS.SCI_ABILITY or {}
+			local msg = (lang_table.slow_scps or "Slow SCPs") .. " " .. (lang_table.ready_message or "is ready!")
+			chat.AddText(Color(125, 225, 255), msg)
+		end
+	end,
+	ignore500 = true,
+})
+
+EFFECTS.RegisterEffect("sci_ability_wallhack_cooldown", {
+	duration = 300,
+	stacks = 0,
+	tiers = {
+		{ icon = Material("slc/hud/effects/insane.png") },
+	},
+	cantarget = scp_spec_filter,
+	begin = function(self, ply, tier, args, refresh)
+		if CLIENT then
+			surface.PlaySound("items/nvg_on.wav")
+		end
+	end,
+	finish = function(self, ply, tier, args, interrupt)
+		if CLIENT and !interrupt then
+			surface.PlaySound("items/nvg_off.wav")
+			
+			local lang_table = LANG.WEAPONS and LANG.WEAPONS.SCI_ABILITY or {}
+			local msg = (lang_table.spy_wallhack or "Spy Wallhack") .. " " .. (lang_table.ready_message or "is ready!")
+			chat.AddText(Color(125, 225, 255), msg)
+		end
+	end,
+	ignore500 = true,
+})
 
 --[[-------------------------------------------------------------------------
 Experimental D
@@ -1516,7 +1909,7 @@ EFFECTS.RegisterEffect( "expd_invis", {
 			if !is_crouching then
 				ply:SetProperty( "expd_clown_sound", 0 )
 			elseif snd == 0 then
-				ply:SetProperty( "expd_clown_sound", CurTime() + 4 + math.random() * 6 )
+				ply:SetProperty( "expd_clown_sound", CurTime() + 4 + SLCRandom() * 6 )
 			elseif snd < CurTime() then
 				ply:SetProperty( "expd_clown_sound", 0 )
 				ply:EmitSound( "SLCEffects.EXPD.Clown" )
@@ -1576,7 +1969,7 @@ EFFECTS.RegisterEffect( "expd_enderman", {
 			if n <= 0 then return end
 
 			for i = 1, n > 5 and 5 or n do
-				local nav = table.remove( nav_list, math.random( n ) )
+				local nav = table.remove( nav_list, SLCRandom( n ) )
 				n = n - 1
 
 				for j = 1, 5 do
@@ -1629,8 +2022,10 @@ AddSounds( "SLCEffects.EXPD.Enderman", "scp_lc/effects/expd/expd_enderman_%i.ogg
 Healing Hooks
 ---------------------------------------------------------------------------]]
 hook.Add( "SLCCanHeal", "SLCEffectsCanHeal", function( target, healer, heal_type )
+	if heal_type == "poison" then return end
+
 	if target:HasEffect( "radiation" ) then return false end
-	if target:HasEffect( "poison" ) then return false end
+	if target:HasEffect( "poison" ) and heal_type != "antidote" then return false end
 end )
 
 hook.Add( "SLCNeedHeal", "SLCEffectsNeedHeal", function( target, healer, heal_type )
