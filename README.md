@@ -1,33 +1,68 @@
-# SCP: Lost Control
-SCP: Lost Control is a Garry's Mod gamemode. This gamemode is based on SCP universe.
-<br>
-<br>
-## Steam Workshop
+# SCP: Lost Control (modified version)
 
-![Unique Subscriptions](https://img.shields.io/steam/downloads/2402059605?color=brightgreen&style=plastic&label=Unique%20Subscriptions "Unique Workshop Subscriptions")
-![Unique Views](https://img.shields.io/steam/views/2402059605?color=blue&style=plastic&label=Unique%20Views "Unique Workshop Views")
-![Favorites](https://img.shields.io/steam/favorites/2402059605?color=blueviolet&style=plastic&label=Favorites "Workshop Favorites")
+A modified version of [SCP: Lost Control](https://github.com/danx91/SCP-LC), a Garry's Mod gamemode set in the SCP universe.
 
-Gamemode is available on Steam Workshop [here](https://steamcommunity.com/sharedfiles/filedetails/?id=2402059605).\
-All content required to play this gamemode can be found on Steam Workshop in [this collection](https://steamcommunity.com/workshop/filedetails/?id=1805981251).
+**The original gamemode was created by [danx91](https://github.com/danx91). This is not my gamemode.** This repository contains my changes to it, made for a private server. It is based on the original version **Beta 0.11.1 rev. 2** (November 2025).
 
-## Discord:
-My discord: https://discord.gg/fAsEAYZ
+## What I changed
 
-You can find there detailed patch notes and description of upcoming updates. You can also contact me directly on this discord if you have any questions or suggestions.
+### New playable SCPs
+Each one has its own abilities and upgrade tree.
 
-## Errors and issues
-You can either report bugs here or on discord.
+- **SCP-IMP**: claws, fireballs, leap and dash, wall climbing
+- **SCP-PINKY**: gore attack, a charge that can break doors, armor, rage mode
+- **SCP-YETI**: melee attacks, snowballs that slow players down, corpse infection
+
+### SCP-049 zombies
+- New zombie abilities: leap and rock throwing
+- Each zombie type now has its own model
+- Limits now count the zombies of each type that are alive, instead of a fixed supply
+- Zombie stats rebalanced
+
+### New factions
+- **Serpent's Hand**: allies of the SCPs, with an undercover agent and soldier, medic, heavy and commander classes
+- **DOOM**: a support team that can appear once per round, with two classes, Doomguy and Doom Slayer
+
+### New classes
+- **Class D**: hidden weapon, disguised as a scientist, cannibal
+- **Scientists**: medic, special scientist, administrator
+- **MTF and guards**: NTF private, NTF heavy
+- **GOC**: undercover agent, sniper, heavy
+
+### New items and mechanics
+- **Capture system**: MTF and guards can capture Class D, and Chaos Insurgency can capture scientists. Includes capture zones, HUD markers, XP and points
+- **Fuse repair kit** and temporary fuses for fuse boxes
+- **Corpse eating** for the cannibal class
+- **Special scientist device** with one of three abilities: ally speed boost, SCP slowdown or spy detection
+- **SCP selector**: a menu for changing your SCP before the round starts
+- Proximity voice chat between SCPs and Serpent's Hand
+- New vests, weapon loadouts and access chips
+- Adrenaline, morphine and documents, which the original removed in 0.11.1, are kept
+
+### Administration
+- New ULX commands for spawning items, vests, fuses, weapons and entities
+- Commands for premium status, prestige points and custom scoreboard badges
+- Admin room teleport
+
+### Map and localization
+- New spawn points, capture zones and faction positions for `gm_site19`
+- Russian and English text for all the new content
+
+## Installation
+
+1. Clone or download this repository into `garrysmod/addons/`.
+2. Install the content from the original [Steam Workshop collection](https://steamcommunity.com/workshop/filedetails/?id=1805981251).
+3. Select the **SCP: Lost Control** gamemode and start the server.
+
+Extra models, sounds and weapons used by the new classes are not included in this repository.
+
+## Credits
+
+- **Original gamemode:** [danx91](https://github.com/danx91) · [GitHub](https://github.com/danx91/SCP-LC) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2402059605)
+- **Modifications:** [Ngraan](https://github.com/Ngraan)
+
+Please report problems with this version here, not to the original author.
 
 ## License
-This gamemode is released under [CC BY-SA license](https://creativecommons.org/licenses/by-sa/3.0/).\
-<br>
-**You are free to:**
-* **Share** — Copy and redistribute the material in any medium or format
-*  **Adapt** — remix, transform, and build upon the material for any purpose, even commercially
-<br>
 
-**Under the following terms:**
-* **Attribution** — You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use
-* **ShareAlike** — If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original
-* **No additional restrictions** — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+The original gamemode is released under the [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) license. This modified version is distributed under the same license.
