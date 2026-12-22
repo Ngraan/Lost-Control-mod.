@@ -9,10 +9,13 @@ MAP_CONFIG_PATH = BASE_GAMEMODE_PATH.."/mapconfigs"
 _LANG = {}
 _LANG_ALIASES = {}
 _LANG_FLAGS = {}
+_LANG_DEFAULT = "english"
 
 LANGUAGE = {
 	EQ_LONG_TEXT = bit.lshift( 1, 0 ),
 }
+
+SLCRandom = math.random
 
 function RegisterLanguage( tab, name, ... )
 	if !tab or !name then return end
@@ -26,6 +29,10 @@ function RegisterLanguage( tab, name, ... )
 
 	for k, v in pairs( { ... } ) do
 		_LANG_ALIASES[v] = name
+
+		if v == "default" then
+			_LANG_DEFAULT = name
+		end
 	end
 
 	print( "# Language loaded: "..name )
@@ -117,6 +124,8 @@ if DEVELOPER_MODE then
 	print( "\n\n\n\n\n" )
 end
 
+SLCRandom = xoshiro128()
+
 --[[-------------------------------------------------------------------------
 Load languages
 ---------------------------------------------------------------------------]]
@@ -137,6 +146,7 @@ Load modules
 if SERVER then
 	AddCSLuaFile( "modules/sh_module.lua" )
 	AddCSLuaFile( "modules/cl_module.lua" )
+	AddCSLuaFile( "modules/cl_scp_selector.lua" )  
 
 	include( "modules/sh_module.lua" )
 	include( "modules/sv_module.lua" )
@@ -147,6 +157,10 @@ end
 
 print( "-----------------Loading Modules-----------------" )
 local modules = file.Find( MODULES_PATH.."/*.lua", "LUA" )
+
+-- print("=== DEBUG: Found modules ===")
+-- PrintTable(modules)
+-- print("=== Looking for cl_scp_selector.lua ===")
 
 for k, f in pairs( modules ) do
 	if f == "sv_module.lua" or f == "sh_module.lua" or f == "cl_module.lua" then continue end
