@@ -7,15 +7,15 @@ SWEP.DisableDamageEvent = true
 SWEP.ScoreOnDamage = true
 
 -- Gore Attack параметры
-SWEP.GoreCooldown = 1.5
-SWEP.GoreDamage = 20
+SWEP.GoreCooldown = 3
+SWEP.GoreDamage = 30
 SWEP.GoreRange = 80
 
 -- Charge параметры
 SWEP.ChargeCooldown = 50
-SWEP.ChargeDamage = 10
+SWEP.ChargeDamage = 35
 SWEP.ChargeSpeed = 600
-SWEP.ChargeDuration = 1.2
+SWEP.ChargeDuration = 1.3
 SWEP.ChargeStunDuration = 1
 
 -- Armor параметры
@@ -41,7 +41,7 @@ end
 
 function SWEP:Initialize()
 	self:SetHoldType( self.HoldType )
-	self:InitializeLanguage( "SCPXXXX" )
+	self:InitializeLanguage( "SCPPINKY" )
 	self:InitializeHUD()
 
 	self.ActivityTranslate = {}
@@ -163,36 +163,35 @@ function SWEP:PrimaryAttack()
 end
 
 function SWEP:SpecialAttack()
-    if CLIENT or ROUND.preparing or ROUND.post then return end
+	if CLIENT or ROUND.preparing or ROUND.post then return end
 
-    local owner = self:GetOwner()
-    if !IsValid( owner ) then return end
-    if !owner:IsOnGround() or self:GetState() != STATE_NONE then return end
+	local owner = self:GetOwner()
+	if !IsValid( owner ) then return end
+	if !owner:IsOnGround() or self:GetState() != STATE_NONE then return end
 
-    local ct = CurTime()
+	local ct = CurTime()
 
-    self._EndedCharge = false
+	self._EndedCharge = false
 
-    self:SetState( STATE_CHARGING )
-    self:SetCharging( true )
-    self:SetChargeStart( ct )
-    self:SetNextSpecialAttack( ct + self.ChargeCooldown * self:GetUpgradeMod( "charge_cd", 1 ) )
-    
-    local charge_speed = self.ChargeSpeed * self:GetUpgradeMod( "charge_speed", 1 )
-    local charge_dur = self.ChargeDuration * self:GetUpgradeMod( "charge_dur", 1 )
+	self:SetState( STATE_CHARGING )
+	self:SetCharging( true )
+	self:SetChargeStart( ct )
+	self:SetNextSpecialAttack( ct + self.ChargeCooldown * self:GetUpgradeMod( "charge_cd", 1 ) )
+	
+	local charge_dur = self.ChargeDuration * self:GetUpgradeMod( "charge_dur", 1 )
 
-    owner:EmitSound( "SCPXXXX.Charge" )
-    owner:PushSpeed( 2.5, 2.5, charge_dur, "SCPXXXX_ChargeBoost" )
+	owner:EmitSound( "SCPXXXX.Charge" )
+	owner:PushSpeed( 2.5, 2.5, charge_dur, "SCPXXXX_ChargeBoost" )
 
-    self.EntityCache = {}
-    self.FullSpeed = false
+	self.EntityCache = {}
+	self.FullSpeed = false
 
-    controller.Start( owner, "scpxxxx_charge" )
+	controller.Start( owner, "scpxxxx_charge" )
 
-    owner:AddTimer( "SCPXXXX_ChargeEnd", charge_dur, 1, function()
-        if !IsValid( self ) then return end
-        self:EndCharge( false )
-    end )
+	owner:AddTimer( "SCPXXXX_ChargeEnd", charge_dur, 1, function()
+		if !IsValid( self ) then return end
+		self:EndCharge( false )
+	end )
 end
 
 local charge_offset = Vector( 0, 0, 48 )
@@ -202,139 +201,149 @@ charge_trace.maxs = Vector( 12, 12, 32 )
 charge_trace.mask = bit.bor( CONTENTS_HITBOX, CONTENTS_MONSTER, CONTENTS_SOLID, CONTENTS_PLAYERCLIP )
 charge_trace.output = charge_trace
 
+-- ОБНОВЛЕННАЯ система ломания дверей (из SCP-096)
 local breach_trace = {}
 breach_trace.mins = Vector( -12, -12, -32 )
 breach_trace.maxs = Vector( 12, 12, 32 )
-breach_trace.mask = bit.bor( CONTENTS_HITBOX, CONTENTS_MONSTER, CONTENTS_MOVEABLE, CONTENTS_GRATE, CONTENTS_WINDOW, CONTENTS_SOLID, CONTENTS_PLAYERCLIP, CONTENTS_MONSTERCLIP )
+breach_trace.mask = MASK_SOLID_BRUSHONLY
 breach_trace.output = breach_trace
 
 local breach_offset = Vector( 0, 0, 48 )
-local class_whitelist = { prop_ragdoll = true }
+local class_whitelist = {
+	prop_ragdoll = true
+}
 
 function SWEP:ChargeThink()
-    local owner = self:GetOwner()
-    if !IsValid( owner ) or !self:GetCharging() then return end
-    
-    local start = owner:GetPos() + charge_offset
-    local ang = owner:GetAngles()
-    ang.p = 0
-    ang.r = 0
-    
-    charge_trace.start = start
-    charge_trace.endpos = start + ang:Forward() * 50
-    charge_trace.filter = owner
-    
-    owner:LagCompensation( true )
-    util.TraceHull( charge_trace )
-    owner:LagCompensation( false )
-    
-    if charge_trace.Hit and charge_trace.HitNormal and charge_trace.HitNormal.z < 0.5 then
-        local ent = charge_trace.Entity
-        
-        if IsValid( ent ) and ent:IsPlayer() then
-            self:ChargeHitPlayer( ent )
-        elseif !IsValid( ent ) or !ent:IsPlayer() then
-            if self:HasUpgrade( "unstoppable" ) then
-                owner:EmitSound( "SCPXXXX.WallBreak" )
-                
-                local effectdata = EffectData()
-                effectdata:SetOrigin( charge_trace.HitPos )
-                effectdata:SetNormal( charge_trace.HitNormal )
-                util.Effect( "cball_explode", effectdata )
-                
-                if IsValid( ent ) and ent:GetClass():find( "prop" ) then
-                    ent:TakeDamage( 500, owner, self )
-                end
-            else
-                self:EndCharge( true )
-            end
-        end
-    end
-    
-    if self:HasUpgrade( "unstoppable" ) then
-        local owner_pos = owner:GetPos()
-        local start_door = owner_pos + breach_offset
-        local ang_door = owner:GetAngles()
-        ang_door.p = 0
-        ang_door.r = 0
-        
-        breach_trace.start = start_door
-        breach_trace.endpos = start_door + ang_door:Forward() * 25
-        breach_trace.filter = owner
-        
-        owner:LagCompensation( true )
-        util.TraceHull( breach_trace )
-        owner:LagCompensation( false )
-    
-        if breach_trace.Hit and breach_trace.HitNormal.z < 0.5 then
-            local ent = breach_trace.Entity
-            if !IsValid( ent ) then return end
-            if self.EntityCache[ent] then return end 
-        
-            self.EntityCache[ent] = true
-        
-            local door_ent = ent
-            if door_ent:GetClass() == "prop_dynamic" then
-                door_ent = door_ent:GetParent()
-            end
-            
-            local class = door_ent:GetClass()
-            if class_whitelist[class] then return end
-            
-            if (class != "func_door" and class != "func_door_rotating") or IsDoorDestroyed( door_ent ) then 
-                self.EntityCache[ent] = nil 
-                return
-            end
-        
-            if !DestroyDoor( door_ent, owner:GetAngles() ) then
-                self.EntityCache[ent] = nil
-            end
-        end
-    end
+	local owner = self:GetOwner()
+	if !IsValid( owner ) or !self:GetCharging() then return end
+	
+	local owner_pos = owner:GetPos()
+	local start = owner_pos + charge_offset
+	local ang = owner:GetAngles()
+	ang.p = 0
+	ang.r = 0
+	
+	-- Проверка столкновения с игроками
+	charge_trace.start = start
+	charge_trace.endpos = start + ang:Forward() * 50
+	charge_trace.filter = owner
+	
+	owner:LagCompensation( true )
+	util.TraceHull( charge_trace )
+	owner:LagCompensation( false )
+	
+	if charge_trace.Hit and charge_trace.HitNormal and charge_trace.HitNormal.z < 0.5 then
+		local ent = charge_trace.Entity
+		
+		if IsValid( ent ) and ent:IsPlayer() then
+			self:ChargeHitPlayer( ent )
+		elseif !IsValid( ent ) or !ent:IsPlayer() then
+			if self:HasUpgrade( "unstoppable" ) then
+				owner:EmitSound( "SCPXXXX.WallBreak" )
+				
+				local effectdata = EffectData()
+				effectdata:SetOrigin( charge_trace.HitPos )
+				effectdata:SetNormal( charge_trace.HitNormal )
+				util.Effect( "cball_explode", effectdata )
+				
+				if IsValid( ent ) and ent:GetClass():find( "prop" ) then
+					ent:TakeDamage( 500, owner, self )
+				end
+			else
+				self:EndCharge( true )
+			end
+		end
+	end
+	
+	-- ОБНОВЛЕННАЯ система ломания дверей при unstoppable
+	if self:HasUpgrade( "unstoppable" ) then
+		local start_door = owner_pos + breach_offset
+		local ang_door = owner:GetAngles()
+		ang_door.p = 0
+		ang_door.r = 0
+		
+		breach_trace.start = start_door
+		breach_trace.endpos = start_door + ang_door:Forward() * 25
+		breach_trace.filter = owner
+		
+		util.TraceHull( breach_trace )
+		
+		if !breach_trace.Hit or breach_trace.HitNormal.z >= 0.5 then 
+			-- Нет столкновения или пол
+		else
+			local ent = breach_trace.Entity
+			if !IsValid( ent ) then 
+				-- Нет энтити - продолжаем
+			elseif self.EntityCache[ent] then 
+				-- Уже обработали эту дверь
+			else
+				self.EntityCache[ent] = true
+				
+				local door_ent = ent
+				if door_ent:GetClass() == "prop_dynamic" then
+					door_ent = door_ent:GetParent()
+				end
+				
+				local class = door_ent:GetClass()
+				if class_whitelist[class] then 
+					-- В белом списке - игнорируем
+				elseif class != "func_door" and class != "func_door_rotating" or IsDoorDestroyed( door_ent ) then 
+					-- Не дверь или уже сломана
+					self.EntityCache[ent] = nil
+				else
+					-- Ломаем дверь
+					if !DestroyDoor( door_ent, owner:GetAngles() ) then
+						self.EntityCache[ent] = nil
+					end
+				end
+			end
+		end
+	end
 
-    local charge_dmg = self.ChargeDamage * self:GetUpgradeMod( "charge_dmg", 1 )
-    
-    if self:GetRageActive() then
-        charge_dmg = charge_dmg * self:GetUpgradeMod( "rage_dmg", self.RageDamageBonus )
-    end
-    
-    for _, ply in ipairs( FindInCylinder( owner:GetPos(), 70, -50, 50, nil, nil, player.GetAll() ) ) do
-        if ply == owner or !self:CanTargetPlayer( ply ) then continue end
-        if self.EntityCache[ply] then continue end
-        
-        self:ChargeHitPlayer( ply, charge_dmg )
-    end
+	-- Урон игрокам в радиусе
+	local charge_dmg = self.ChargeDamage * self:GetUpgradeMod( "charge_dmg", 1 )
+	
+	if self:GetRageActive() then
+		charge_dmg = charge_dmg * self:GetUpgradeMod( "rage_dmg", self.RageDamageBonus )
+	end
+	
+	for _, ply in ipairs( FindInCylinder( owner_pos, 70, -50, 50, nil, nil, player.GetAll() ) ) do
+		if ply == owner or !self:CanTargetPlayer( ply ) then continue end
+		if self.EntityCache[ply] then continue end
+		
+		self:ChargeHitPlayer( ply, charge_dmg )
+	end
 end
 
 function SWEP:ChargeHitPlayer( ply, dmg )
-    if !IsValid( ply ) then return end
-    
-    self.EntityCache[ply] = true
-    
-    local owner = self:GetOwner()
-    local push_dir = ( ply:GetPos() - owner:GetPos() ):GetNormalized()
-    push_dir.z = 0.5
-    
-    local dmginfo = DamageInfo()
-    dmginfo:SetAttacker( owner )
-    dmginfo:SetInflictor( self )
-    
-    if self.FullSpeed then
-        dmginfo:SetDamageType( DMG_CRUSH )
-        dmginfo:SetDamage( dmg or self.ChargeDamage * 1.0 )
-    else
-        dmginfo:SetDamageType( DMG_CLUB )
-        dmginfo:SetDamage( ( dmg or self.ChargeDamage ) * 0.5 )
-    end
-    
-    ply:TakeDamageInfo( dmginfo )
-    ply:SetVelocity( push_dir * 400 )
+	if !IsValid( ply ) then return end
+	
+	self.EntityCache[ply] = true
+	
+	local owner = self:GetOwner()
+	local push_dir = ( ply:GetPos() - owner:GetPos() ):GetNormalized()
+	push_dir.z = 0.5
+	
+	local dmginfo = DamageInfo()
+	dmginfo:SetAttacker( owner )
+	dmginfo:SetInflictor( self )
+	
+	if self.FullSpeed then
+		dmginfo:SetDamageType( DMG_CRUSH )
+		dmginfo:SetDamage( dmg or self.ChargeDamage * 1.0 )
+	else
+		dmginfo:SetDamageType( DMG_CLUB )
+		dmginfo:SetDamage( ( dmg or self.ChargeDamage ) * 0.5 )
+	end
+	
+	ply:TakeDamageInfo( dmginfo )
+	ply:SetVelocity( push_dir * 400 )
 
 	owner:EmitSound( "physics/flesh/flesh_impact_hard" .. math.random(1, 5) .. ".wav", 90, 100 )
 
-    if !ply:Alive() and IsValid( ply._RagEntity ) and IsValid( ply._RagEntity:GetPhysicsObject() ) then
-        ply._RagEntity:GetPhysicsObject():SetVelocity( push_dir * 3000 )
-    end
+	if !ply:Alive() and IsValid( ply._RagEntity ) and IsValid( ply._RagEntity:GetPhysicsObject() ) then
+		ply._RagEntity:GetPhysicsObject():SetVelocity( push_dir * 3000 )
+	end
 	
 	if IsValid( owner ) then
 		self:EndCharge( true )
@@ -342,79 +351,79 @@ function SWEP:ChargeHitPlayer( ply, dmg )
 end
 
 function SWEP:EndCharge( stunned )
-    if self._EndedCharge then return end
-    self._EndedCharge = true
+	if self._EndedCharge then return end
+	self._EndedCharge = true
 
-    local owner = self:GetOwner()
-    
-    if IsValid( owner ) then
-        self:SetCharging( false )
-        controller.Stop( owner )
+	local owner = self:GetOwner()
+	
+	if IsValid( owner ) then
+		self:SetCharging( false )
+		controller.Stop( owner )
 
-        if owner.PopSpeed then
-            owner:PopSpeed( "SCPXXXX_ChargeBoost" )
-        end
-    end
-    
-    if stunned and IsValid( owner ) then
-        local ct = CurTime()
-        local stun_dur = self.ChargeStunDuration
-        
-        self:SetState( STATE_STUNNED )
-        self:SetNextPrimaryFire( ct + stun_dur )
-        
-        owner:EmitSound( "SCPXXXX.WallHit" )
-        util.ScreenShake( owner:GetPos(), 10, 40, 2, 800, true )
-        
-        if owner.DisableControls then
-            owner:DisableControls( "scpxxxx_stun", CAMERA_MASK )
-        end
+		if owner.PopSpeed then
+			owner:PopSpeed( "SCPXXXX_ChargeBoost" )
+		end
+	end
+	
+	if stunned and IsValid( owner ) then
+		local ct = CurTime()
+		local stun_dur = self.ChargeStunDuration
+		
+		self:SetState( STATE_STUNNED )
+		self:SetNextPrimaryFire( ct + stun_dur )
+		
+		owner:EmitSound( "SCPXXXX.WallHit" )
+		util.ScreenShake( owner:GetPos(), 10, 40, 2, 800, true )
+		
+		if owner.DisableControls then
+			owner:DisableControls( "scpxxxx_stun", CAMERA_MASK )
+		end
 
-        if owner.PushSpeed then
-            owner:PushSpeed( 0.1, 0.1, stun_dur, "SCPXXXX_Stun" )
-        end
-        
-        owner:AddTimer( "SCPXXXX_StunEnd", stun_dur, 1, function()
-            if !IsValid( self ) or !IsValid( owner ) then return end
-            self:SetState( STATE_NONE )
-            
-            if owner.StopDisableControls then
-                owner:StopDisableControls( "scpxxxx_stun" )
-            end
-            
-            if owner.PopSpeed then
-                owner:PopSpeed( "SCPXXXX_Stun" )
-            end
-            
-            local new_cd = self.ChargeCooldown * self:GetUpgradeMod( "charge_cd", 1 )
-            if self:GetNextSpecialAttack() < CurTime() + new_cd then
-                self:SetNextSpecialAttack( CurTime() + new_cd )
-            end
-        end )
-    else
-        self:SetState( STATE_NONE )
-    end
+		if owner.PushSpeed then
+			owner:PushSpeed( 0.1, 0.1, stun_dur, "SCPXXXX_Stun" )
+		end
+		
+		owner:AddTimer( "SCPXXXX_StunEnd", stun_dur, 1, function()
+			if !IsValid( self ) or !IsValid( owner ) then return end
+			self:SetState( STATE_NONE )
+			
+			if owner.StopDisableControls then
+				owner:StopDisableControls( "scpxxxx_stun" )
+			end
+			
+			if owner.PopSpeed then
+				owner:PopSpeed( "SCPXXXX_Stun" )
+			end
+			
+			local new_cd = self.ChargeCooldown * self:GetUpgradeMod( "charge_cd", 1 )
+			if self:GetNextSpecialAttack() < CurTime() + new_cd then
+				self:SetNextSpecialAttack( CurTime() + new_cd )
+			end
+		end )
+	else
+		self:SetState( STATE_NONE )
+	end
 end
 
 function SWEP:Holster()
-    local owner = self:GetOwner()
-    if IsValid( owner ) then
-        if owner.PopSpeed then
-            owner:PopSpeed( "SCPXXXX_ChargeBoost" )
-            owner:PopSpeed( "SCPXXXX_Stun" )
-            owner:PopSpeed( "SCPXXXX_Rage" )
-        end
-        
-        if owner.StopDisableControls then
-            owner:StopDisableControls( "scpxxxx_stun" )
-        end
-        
-        if controller and controller.Stop then
-            controller.Stop( owner )
-        end
-    end
-    
-    return self:CallBaseClass( "Holster" )
+	local owner = self:GetOwner()
+	if IsValid( owner ) then
+		if owner.PopSpeed then
+			owner:PopSpeed( "SCPXXXX_ChargeBoost" )
+			owner:PopSpeed( "SCPXXXX_Stun" )
+			owner:PopSpeed( "SCPXXXX_Rage" )
+		end
+		
+		if owner.StopDisableControls then
+			owner:StopDisableControls( "scpxxxx_stun" )
+		end
+		
+		if controller and controller.Stop then
+			controller.Stop( owner )
+		end
+	end
+	
+	return self:CallBaseClass( "Holster" )
 end
 
 function SWEP:OnPlayerKilled( ply )
@@ -499,13 +508,14 @@ controller.Register( "scpxxxx_charge", {
 		local max_diff = 15 * FrameTime()
 		
 		if abs_diff > max_diff then
-			diff:Div( abs_diff / max_diff, max_diff )
+			diff:Div( abs_diff / max_diff )
 		end
 		
 		self.Angle:Add( diff )
 		cmd:SetViewAngles( self.Angle )
 		cmd:ClearButtons()
 		cmd:ClearMovement()
+		cmd:SetForwardMove( 10000 ) -- ИСПРАВЛЕНИЕ: добавляем движение вперед
 	end,
 	Move = function( self, ply, mv )
 		local wep = ply:GetSCPWeapon()
@@ -541,7 +551,7 @@ controller.Register( "scpxxxx_charge", {
 		local vel = ang:Forward() * self.Speed
 		
 		if !self.Gravity then
-			self.Gravity = Vector( 0 )
+			self.Gravity = Vector( 0, 0, 0 )
 		end
 		
 		if ply:IsOnGround() then
@@ -579,19 +589,19 @@ DefineUpgradeSystem( "scpxxxx", {
 		{ name = "gore2", cost = 1, req = { "gore1" }, reqany = false, pos = { 1, 2 },
 			mod = { gore_dmg = 1.4, gore_range = 1.15 }, icon = icons.gore },
 		{ name = "bleed", cost = 2, req = { "gore2" }, reqany = false, pos = { 1, 3 },
-			mod = { gore_cd = 0.75 }, icon = icons.bleed, active = true },
+			mod = { gore_dmg = 1.6, gore_cd = 0.75 }, icon = icons.bleed, active = true },
 		
 		{ name = "charge1", cost = 1, req = {}, reqany = false, pos = { 2, 1 },
 			mod = { charge_cd = 0.85 }, icon = icons.charge },
 		{ name = "charge2", cost = 1, req = { "charge1" }, reqany = false, pos = { 2, 2 },
-			mod = { charge_cd = 0.7, charge_dmg = 1.25 }, icon = icons.charge },
+			mod = { charge_cd = 0.7, charge_dmg = 1.25, stun_dur = 1.5 }, icon = icons.charge },
 		{ name = "charge3", cost = 2, req = { "charge2" }, reqany = false, pos = { 2, 3 },
-			mod = { charge_speed = 1.2, charge_dur = 1.3 }, icon = icons.charge },
+			mod = { charge_speed = 1.2, charge_dmg = 1.4, charge_dur = 1.4, stun_dur = 2 }, icon = icons.charge },
 		
 		{ name = "armor1", cost = 1, req = {}, reqany = false, pos = { 3, 1 },
 			mod = { armor_front = 0.8 }, icon = icons.armor },
 		{ name = "armor2", cost = 2, req = { "armor1" }, reqany = false, pos = { 3, 2 },
-			mod = { armor_front = 0.87 }, icon = icons.armor },
+			mod = { armor_front = 0.9 }, icon = icons.armor },
 		
 		{ name = "rage1", cost = 1, req = {}, reqany = false, pos = { 4, 1 },
 			mod = { rage_speed = 1.25 }, icon = icons.rage },
@@ -601,7 +611,7 @@ DefineUpgradeSystem( "scpxxxx", {
 		{ name = "berserker", cost = 3, req = { "gore2", "rage2" }, reqany = false, pos = { 1.5, 4 },
 			mod = {}, icon = icons.berserker, active = true },
 		{ name = "tank", cost = 3, req = { "armor2", "rage2" }, reqany = false, pos = { 3.5, 4 },
-			mod = { armor_front = 0.92 }, icon = icons.tank },
+			mod = { armor_front = 0.97 }, icon = icons.tank },
 		{ name = "unstoppable", cost = 2, req = { "charge3" }, reqany = false, pos = { 2, 4 },
 			mod = {}, icon = icons.unstoppable, active = true },
 		
@@ -617,6 +627,8 @@ DefineUpgradeSystem( "scpxxxx", {
 		{ 750, 1 },
 		{ 900, 1 },
 		{ 1100, 1 },
+		{ 1300, 1 },
+		{ 1500, 1 },
 	}
 }, SWEP )
 

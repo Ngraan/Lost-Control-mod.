@@ -50,6 +50,8 @@ function GM:PlayerButtonDown( ply, button )
 			OpenClassViewer()
 		elseif button == GetBindButton( "settings_button" ) and hook.Run( "SLCCanUseBind", "settings" ) != false then
 			OpenSettingsWindow()
+		elseif button == GetBindButton( "scpselector_button" ) and hook.Run( "SLCCanUseBind", "scp_selector" ) != false then
+			OpenSCPSelector()
 		end
 	end
 end
@@ -379,6 +381,7 @@ function PLAYER:StartHold( tab, id, key, time, cb, never )
 		time = CurTime() + time,
 		never = !!never,
 		cb = cb,
+		sig = self:TimeSignature()
 	}
 
 	tab._ButtonHold[id] = data
@@ -392,7 +395,7 @@ function PLAYER:UpdateHold( tab, id )
 	local data = tab._ButtonHold[id]
 	if !data then return end
 
-	if data.interrupted or !self:KeyDown( data.key ) then
+	if data.interrupted or !self:KeyDown( data.key ) or !self:CheckSignature( data.sig ) then
 		if data.cb then data.cb( self, tab, false ) end
 		tab._ButtonHold[id] = nil
 		return false, data
@@ -422,7 +425,7 @@ function PLAYER:IsHolding( tab, id )
 	id = id..self:SteamID()
 
 	local data = tab._ButtonHold[id]
-	if !data then return false end
+	if !data or !self:CheckSignature( data.sig ) then return false end
 
 	return self:KeyDown( data.key )
 end
@@ -602,7 +605,7 @@ function PLAYER:GetFreeInventory()
 end
 
 function PLAYER:IsHuman()
-	return SCPTeams.HasInfo( self:SCPTeam(), SCPTeams.INFO_HUMAN ) or self:GetSCPHuman()
+	return SCPTeams.HasInfo( self:SCPTeam(), SCPTeams.INFO_HUMAN ) or SERVER and self:GetSCPHuman() --FIX: GetSCPHuman on other players
 end
 
 function PLAYER:IsInEscape()
@@ -654,7 +657,7 @@ end
 
 function PLAYER:GetWeaponByGroup( group )
 	for i, v in ipairs( self:GetWeapons() ) do
-		if v.Group and v.Group == group then
+		if v:IsGroup( group ) then
 			return v
 		end
 	end

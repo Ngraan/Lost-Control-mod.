@@ -3,6 +3,9 @@ Globals
 ---------------------------------------------------------------------------]]
 USE_LEGACY_ITEMS_SPAWN = false
 
+--Admin Room Location
+ADMIN_ROOM = Vector(-3546.318359, 4480.209961, 2920.031250)
+
 --[[-------------------------------------------------------------------------
 Spawn SCPs
 ---------------------------------------------------------------------------]]
@@ -19,8 +22,9 @@ SPAWN_SCP939 = Vector( 1141.1956787109, -782.48986816406, -742.96875 )
 SPAWN_SCP966 = Vector( 4385.948730, 2360.432861, 50.031250 )
 SPAWN_SCP24273 = Vector( 4016.164551, 3882.115967, 1.00 )
 SPAWN_SCP3199 = Vector( 2498.00, 1534.00, 1.00 )
-SPAWN_SCPIMP = Vector (5440, 1131, -447)
-SPAWN_SCPXXXX = Vector (3913, 3856, 50)
+SPAWN_SCPIMP = Vector( 5204, 516, 50 )
+SPAWN_SCPPINKY = Vector (3913, 3856, 50)
+SPAWN_SCPYETI = Vector(-514.00, 47.00, -191.00)
 
 SPAWN_SCP023 = {
 	Vector( 4140.746094, -194.712585, 25.031250 ),
@@ -128,6 +132,31 @@ SPAWN_SCIENT = {
 	Vector( 2647.00, -395.00, 11.00 ),
 	Vector( -212.00, 854.00, 11.00 ),
 	Vector( 1475.00, -2372.00, 12.00 ),
+	Vector( 4800.00, 1091.00, 64.00),
+}
+
+SPAWN_ADMINISTRATOR = {
+	Vector( -307.00, 1600.00, 267.00 ),
+	Vector( 110.00, 2001.00, 267.00 ),
+	Vector( -458.00, -895.00, 11.00 ),
+	Vector( -13.00, -1033.00, -117.00 ),
+	Vector( 399.00, -983.00, -117.00 ),
+	Vector( 2112.00, -757.00, 11.00 ),
+	Vector( 3077.00, -1663.00, 11.00 ),
+	Vector( 2564.00, -1459.00, 11.00 ),
+	Vector( 833.00, 528.00, 11.00 ),
+	Vector( 1712.00, 227.00, 11.00 ),
+	Vector( 1847.00, 231.00, 11.00 ),
+	Vector( 1769.00, 635.00, 11.00 ),
+	Vector( 1469.00, -285.00, 11.00 ),
+	Vector( 1472.00, 473.00, 11.00 ),
+	Vector( 2799.00, 446.00, 11.00 ),
+	Vector( 2647.00, -395.00, 11.00 ),
+	Vector( -212.00, 854.00, 11.00 ),
+	Vector( 1475.00, -2372.00, 12.00 ),
+	Vector( 4800.00, 1091.00, 64.00),
+	Vector(-1098.00, 2352.00, 50.00),
+	Vector( 4163.00, 3008.00, 64.00 ),
 }
 
 SPAWN_GUARD = {
@@ -302,7 +331,7 @@ if SERVER then
 	}, true )
 
 	ItemSpawnRule( "scp689", {
-		item = { slc_scp_689 = 10, _none = 70 },
+		item = { slc_scp_689 = 8, _none = 92 },
 		amount = 1,
 		condition = function()
 			local min = CVAR.slc_689_min_players:GetInt()
@@ -493,7 +522,8 @@ if SERVER then
 	Items spawn
 	---------------------------------------------------------------------------]]
 	ItemSpawnRule( "med_misc", {
-		item = { item_slc_medkit = 95, item_slc_medkitplus = 5, item_slc_adrenaline = 30, item_slc_adrenaline_big = 3, item_slc_morphine = 30, item_slc_morphine_big = 3 },
+		item = { item_slc_medkit = 150, item_slc_medkitplus = 5, item_slc_adrenaline = 30, item_slc_adrenaline_big = 3, item_slc_morphine = 30, item_slc_morphine_big = 3,
+			item_slc_ephedrine = 30, item_slc_ephedrine_big = 3, item_slc_hemostatic = 30, item_slc_hemostatic_big = 3, item_slc_antidote = 30, item_slc_antidote_big = 3 },
 		amount = { 4, 10 },
 		spawns = {
 			--lcz
@@ -606,10 +636,12 @@ if SERVER then
 	}, true )
 
 	ItemSpawnRule( "forest", {
-		item = { item_slc_medkit = 15, item_slc_medkitplus = 15, item_slc_morphine = 10, item_slc_adrenaline = 10, item_slc_nvgplus = 10, item_slc_thermal = 10,
-			item_slc_snav = 10, item_slc_snav_ultimate = 10, item_slc_morphine_big = 10, item_slc_adrenaline_big = 10, item_scp_500 = 10, item_slc_heavymask = 10,
-			weapon_slc_crowbar = 5, weapon_slc_stunstick = 5, weapon_taser = 5, item_slc_turret = 5, item_slc_commander_tablet = 2, item_slc_battery_x = 1,
-			["func:fuse:4:8"] = 10, ["func:fuse:8:12"] = 5, ["func:chip:3"] = 10, ["func:chip:4"] = 5, ["func:vest:ntf"] = 5, ["func:vest:alpha1"] = 2 },
+		item = { item_slc_medkit = 15, item_slc_medkitplus = 15, item_slc_morphine = 10, item_slc_adrenaline = 10, item_slc_ephedrine = 10, item_slc_hemostatic = 10,
+			item_slc_antidote = 10, item_slc_poison = 10, item_slc_nvgplus = 10, item_slc_thermal = 10, item_slc_snav = 10, item_slc_snav_ultimate = 10,
+			item_slc_morphine_big = 10, item_slc_adrenaline_big = 10, item_slc_ephedrine_big = 10, item_slc_hemostatic_big = 10, item_slc_antidote_big = 10,
+			item_slc_poison_big = 10, item_scp_500 = 10, item_slc_heavymask = 10, weapon_slc_crowbar = 5, weapon_slc_stunstick = 5, weapon_taser = 5, item_slc_turret = 5,
+			item_slc_commander_tablet = 2, item_slc_battery_x = 1, ["func:fuse:4:8"] = 10, ["func:fuse:8:12"] = 5, ["func:chip:3"] = 10, ["func:chip:4"] = 5,
+			["func:vest:ntf"] = 5, ["func:vest:alpha1"] = 2 },
 		amount = { 4, 8 },
 		spawns = {
 			Vector( 6463.00, 4750.00, -1100.00 ),
@@ -683,11 +715,11 @@ if SERVER then
 			Vector( -7350.00, 3050.00, 2571.00 ),
 
 			--SH
-			Vector(-170, 5500, 2368),
-			Vector(-170, 5440, 2368),
-			Vector(-170, 5392, 2368),
-			Vector(-170, 5560, 2368),
-			Vector(-170, 5615, 2368),
+			-- Vector(-170, 5500, 2368),
+			-- Vector(-170, 5440, 2368),
+			-- Vector(-170, 5392, 2368),
+			-- Vector(-170, 5560, 2368),
+			-- Vector(-170, 5615, 2368),
 
 			--MTF
 			Vector( -2630.00, 1660.00, 2315.00 ),
@@ -1491,9 +1523,40 @@ BLOCKERS = {
 		}
 	},
 	{
+		name = "gateb_elevator",
+		pos = Vector( -3904, 1918, 55 ),
+		bounds = { Vector( -35, -5, -60 ), Vector( 35, 5, 60 ) },
+		filter = {
+			mode = BLOCKER_BLACKLIST,
+			custom_check = function( ply )
+				if ply:SCPClass() != CLASSES.SCP173 then return true end
+
+				local wep = ply:GetSCPWeapon()
+				if !IsValid( wep ) then return true end
+
+				return !wep:GetInStealth()
+			end
+		}
+	},
+	{
+		name = "gate_a",
+		pos = Vector( -450, 4830, 50 ),
+		bounds = { Vector( -70, -10, -50 ), Vector( 75, 15, 60 ) },
+		filter = {
+			mode = BLOCKER_BLACKLIST,
+			custom_check = function( ply )
+				if ply:SCPTeam() != TEAM_SCP then return true end
+				return GetRoundProperty( "gate_a_fire", 0 ) < CurTime()
+			end
+		}
+	},
+	{
 		name = "forest_door",
 		pos = Vector( 1472.00, 2272.50, 50.00 ),
-		bounds = { Vector( -0.1, -24, -54 ), Vector( 0.1, 24, 54 ) },
+		bounds = { Vector( -1, -24, -54 ), Vector( 1, 24, 54 ) },
+		filter = {
+			allow_use = true,
+		},
 	},
 }
 
@@ -1695,6 +1758,10 @@ POS_ESCORT_MTF = POS_ESCORT
 POS_ESCORT_CI = { Vector( 501, 6785, 2020 ), Vector( 629, 7167, 2120 ) }
 POS_ESCORT_SH = { Vector( -413, 5342, 2300  ), Vector( -215, 5666, 2470) }
 
+POS_CAPTURE = { Vector( -3071, 1600, 2290 ), Vector( -2689, 1800, 2400 ), Angle( 0, 0, -2.2 ) } --Generic capture pos, used if game fails to find escort pos for specified team
+POS_CAPTURE_MTF = POS_CAPTURE
+POS_CAPTURE_CI = { Vector( 501, 6785, 2020 ), Vector( 629, 7167, 2120 ) }
+
 --[[-------------------------------------------------------------------------
 Gate destroy system
 ---------------------------------------------------------------------------]]
@@ -1712,6 +1779,29 @@ EXPLOSION_AREAS_A = {
 	{ Vector( -772, 3775, -80 ), Vector( -300, 4610, 130 ) },
 }
 
+EXPLOSION_FIRE = {
+	{ Vector( -769.00, 3974.00, -65.00 ), Vector( -298.00, 4835.00, 72.00 ) }
+}
+
+-- Gate B
+
+POS_EXPLODE_B = Vector( -3644, 2318, 66 )
+POS_MIDDLE_GATE_B = Vector( -3650.00, 2468.00, 30.00 )
+POS_GATE_B_DOORS = {
+	Vector( -3600.00, 2468.00, 30.00 ),
+	Vector( -3700.00, 2468.00, 30.00 ),
+}
+
+GATE_B_EXPLOSION_RADIUS = 1000
+
+EXPLOSION_AREAS_B = {
+	{ Vector( -3513.00, 2688.00, 48.00 ), Vector( -4236.00, 1699.00, 413.00 ) },
+	{ Vector( -3330.00, 2699.00, 12.00 ), Vector( -3914.00, 3401.00, 292.00 ) },
+}
+
+EXPLOSION_FIRE_B = {
+	{ Vector( -3355.00, 3195.00, 67.00 ), Vector( -4027.00, 2062.00, 36.00 ) }
+}
 --[[-------------------------------------------------------------------------
 GOC
 ---------------------------------------------------------------------------]]
@@ -2101,6 +2191,7 @@ BUTTONS = {
 		name = "SCP-895",
 		pos = Vector( 5440.50, 360.00, 53.00 ),
 		access = ACCESS_EUCLID,
+		override = class_check_and_close( "SCPIMP" )
 	},
 	{
 		name = "SCP-079",

@@ -100,11 +100,24 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		base_health = 2550,
 		max_health = 2550,
 		base_speed = 180,
-		buff_scale = 0.9,
+		buff_scale = 1.25,
 	}, nil, function( ply )
 		ply:SetRenderMode( RENDERMODE_TRANSCOLOR )
 		ply:SetCustomCollisionCheck( true )
 	end )
+
+	RegisterSCP( "SCPYETI", "models/dvlid/yeti/DVYeti.mdl", "weapon_scp_yeti", {
+		jump_power = 300,
+		allow_chat = true,
+		prep_freeze = true,
+		can_interact = true,
+		no_chase = false,
+	}, {
+		base_health = 3000,
+		max_health = 3000,
+		base_speed = 190,
+		buff_scale = 0.9,
+	} )
 
 	RegisterSCP( "SCP049", "models/vinrax/player/scp049_player.mdl", "weapon_scp_049", {
 		jump_power = 200,
@@ -128,9 +141,15 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		base_health = 400,
 		max_health = 400,
 		base_speed = 165,
-	}, function( ply, basestats, pos, scp049, zombie_type, hp, speed, dmg, ls, model, skin )
-		basestats.base_health = math.Round( basestats.base_health * hp )
-		basestats.max_health = math.Round( basestats.max_health * hp )
+	},  function( ply, basestats, pos, scp049, zombie_type, hp, speed, dmg, ls, model, skin )
+		local zombie_data = SCP049_ZOMBIE_TYPES[zombie_type]
+		if zombie_data and zombie_data.hp then
+			basestats.base_health = zombie_data.hp
+			basestats.max_health = zombie_data.hp
+		else
+			basestats.base_health = math.Round( basestats.base_health * hp )
+			basestats.max_health = math.Round( basestats.max_health * hp )
+		end
 		basestats.base_speed = math.Round( basestats.base_speed * speed )
 	end, function( ply, pos, scp049, zombie_type, hp, speed, dmg, ls, model, skin )
 		local wep = ply:GetSCPWeapon()
@@ -160,14 +179,14 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 	} )
 
 	RegisterSCP( "SCPIMP", "Models/player/pizzaroll/imp.mdl", "weapon_scp_imp", {
-		jump_power = 200,
+		jump_power = 220,
 		prep_freeze = true,
 		no_chase = false,
 		allow_chat = false,
 		can_interact = false,
 	}, {
-		base_health = 1600,
-		max_health = 1600,
+		base_health = 2000,
+		max_health = 2000,
 		base_speed = 210,
 		run_speed = 210,
 		buff_scale = 0.75,
@@ -175,13 +194,13 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 	ply:SetBodygroup( 1, 1 )
 	end )
 
-	RegisterSCP( "SCPXXXX", "models/doometernal/pinky/pinky.mdl", "weapon_scp_xxxx", {
+	RegisterSCP( "SCPPINKY", "models/doometernal/pinky/pinky.mdl", "weapon_scp_pinky", {
         jump_power = 200,
         prep_freeze = true,
         no_damage_forces = true,
     }, {
-        base_health = 3000,
-        max_health = 3000,
+        base_health = 4000,
+        max_health = 4000,
         base_speed = 190,
         buff_scale = 0.85,
     } , nil, function( ply )
@@ -198,7 +217,7 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		base_health = 2600,
 		max_health = 2600,
 		base_speed = 165,
-		buff_scale = 0.85,
+		buff_scale = 0.9,
 	} )
 
 	RegisterSCP( "SCP096", "models/shaklin/scp/096/scp_096.mdl", "weapon_scp_096", {
@@ -210,7 +229,7 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		base_health = 1900,
 		max_health = 1900,
 		base_speed = 125,
-		buff_scale = 0.5,
+		buff_scale = 0.4,
 	} )
 
 	RegisterSCP( "SCP106", "models/danx91/scp/scp_106.mdl", "weapon_scp_106", {
@@ -234,6 +253,8 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		base_health = 4000,
 		max_health = 4000,
 		base_speed = 500,
+		buff_scale = 0.15,
+		prot_scale = 0.25,
 	} )
 
 	RegisterSCP( "SCP457", "models/cultist/scp/scp_457.mdl", "weapon_scp_457", {
@@ -243,15 +264,15 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		base_health = 2300,
 		max_health = 2300,
 		base_speed = 165,
-		buff_scale = 0.75,
+		buff_scale = 0.85,
 	} )
 
 	RegisterSCP( "SCP682", "models/danx91/scp/scp_682.mdl", "weapon_scp_682", {
 		jump_power = 200,
 		no_damage_forces = true,
 	}, {
-		base_health = 2900,
-		max_health = 2900,
+		base_health = 3500,
+		max_health = 3500,
 		base_speed = 160,
 	} )
 
@@ -259,9 +280,10 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		jump_power = 200,
 		prep_freeze = true,
 	}, {
-		base_health = 4400,
-		max_health = 4400,
-		base_speed = 170,
+		base_health = 4600,
+		max_health = 4600,
+		base_speed = 175,
+		buff_scale = 1.25,
 	} )
 
 	RegisterSCP( "SCP939", "models/scp/939/unity/unity_scp_939.mdl", "weapon_scp_939", {
@@ -290,9 +312,9 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		prep_freeze = true,
 		no_ragdoll = true,
 	}, {
-		base_health = 3000,
-		max_health = 3000,
-		base_speed = 160,
+		base_health = 4500,
+		max_health = 4500,
+		base_speed = 170,
 	} )
 
 	RegisterSCP( "SCP3199", "models/player/alski/scp3199/scp3199.mdl", "weapon_scp_3199", {
@@ -302,6 +324,6 @@ hook.Add( "RegisterSCP", "RegisterBaseSCPs", function()
 		base_health = 1450,
 		max_health = 1450,
 		base_speed = 215,
-		buff_scale = 0.85,
+		buff_scale = 0.95,
 	} )
 end )

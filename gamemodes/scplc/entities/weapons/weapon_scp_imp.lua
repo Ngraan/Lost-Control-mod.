@@ -9,7 +9,7 @@ SWEP.ScoreOnDamage = true
 SWEP.ScoreOnKill = true
 
 -- Fireball (ЛКМ)
-SWEP.FireballCooldown = 15.5
+SWEP.FireballCooldown = 30
 SWEP.FireballDamage = 35
 SWEP.FireballSpeed = 18
 SWEP.FireballBurnDuration = 3
@@ -18,7 +18,7 @@ SWEP.FireballBurnDamage = 3
 -- Claw Attack (ПКМ)
 SWEP.ClawCooldown = 2
 SWEP.ClawDamage = 25
-SWEP.ClawRange = 65
+SWEP.ClawRange = 75
 
 -- Leap Strike (Special)
 SWEP.LeapCooldown = 30
@@ -170,10 +170,13 @@ function SWEP:PrimaryAttack()
 			ent:TakeDamage( dmg, owner, owner )
 			SuppressHostEvents( owner )
 			
-			if self:GetUpgradeMod( "claw_bleed" ) == true then
-				ent:ApplyEffect( "bleeding", owner )
+			-- ВАМПИРИЗМ (вместо кровотечения)
+			if self:GetUpgradeMod( "claw_vampirism" ) == true then
+				local heal_amount = math.ceil( dmg * self:GetUpgradeMod( "vampirism_percent", 0.3 ) )
+				owner:AddHealth( heal_amount )
 			end
 			
+			-- Огненные когти (остаются без изменений)
 			if self:GetUpgradeMod( "claw_fire" ) == true then
 				if !HasFireProtection( ent ) then
 					local burn_dmg = self:GetUpgradeMod( "claw_fire_damage", 2 )
@@ -522,7 +525,7 @@ local icons = {}
 if CLIENT then
 	icons.fireball = GetMaterial( "slc/hud/scp/imp/fireball.png", "smooth" )
 	icons.claw = GetMaterial( "slc/hud/scp/imp/claw.png", "smooth" )
-	icons.claw_bleed = GetMaterial( "slc/hud/scp/imp/claw_bleed.png", "smooth" )
+	icons.claw_vampirism = GetMaterial( "slc/hud/scp/imp/claw_vampirism.png", "smooth" )  -- НОВАЯ ИКОНКА
 	icons.claw_fire = GetMaterial( "slc/hud/scp/imp/claw_fire.png", "smooth" )
 	icons.leap = GetMaterial( "slc/hud/scp/imp/leap.png", "smooth" )
 	icons.dash = GetMaterial( "slc/hud/scp/imp/dash.png", "smooth" )
@@ -541,42 +544,52 @@ DefineUpgradeSystem( "scpimp", {
 		
 		{ name = "claw1", cost = 1, req = {}, reqany = false, pos = { 2, 1 },
 			mod = { claw_damage = 5, claw_range = 10 }, icon = icons.claw, active = false },
-		
-		{ name = "claw_bleed1", cost = 1, req = { "claw1" }, reqany = false, block = { "claw_fire1" }, pos = { 1.7, 2 },
-			mod = { claw_damage = 10, claw_bleed = true, claw_cd = -0.2 }, icon = icons.claw_bleed, active = "slc/hud/scp/imp/claw_bleed.png", group = "claw" },
-		{ name = "claw_bleed2", cost = 2, req = { "claw_bleed1" }, reqany = false, pos = { 1.7, 3 },
-			mod = { claw_damage = 20, claw_range = 20, claw_cd = -0.4 }, icon = icons.claw_bleed, active = false },
-		
-		{ name = "claw_fire1", cost = 1, req = { "claw1" }, reqany = false, block = { "claw_bleed1" }, pos = { 2.3, 2 },
-			mod = { claw_damage = 6, claw_fire = true, claw_fire_damage = 3, claw_fire_duration = 2 }, icon = icons.claw_fire, active = "slc/hud/scp/imp/claw_fire.png", group = "claw" },
+
+		{ name = "claw_vampirism1", cost = 2, req = { "claw1" }, reqany = false, block = { "claw_fire1" }, pos = { 1.7, 2 },
+			mod = { claw_damage = 10, claw_vampirism = true, vampirism_percent = 0.7, claw_cd = -0.2 }, 
+			icon = icons.claw_vampirism, active = "slc/hud/scp/imp/claw_vampirism.png", group = "claw" },
+		{ name = "claw_vampirism2", cost = 2, req = { "claw_vampirism1" }, reqany = false, pos = { 1.7, 3 },
+			mod = { claw_damage = 16, claw_range = 20, vampirism_percent = 1.2, claw_cd = -0.4 }, 
+			icon = icons.claw_vampirism, active = false },
+
+		{ name = "claw_fire1", cost = 2, req = { "claw1" }, reqany = false, block = { "claw_vampirism1" }, pos = { 2.3, 2 },
+			mod = { claw_damage = 6, claw_fire = true, claw_fire_damage = 0.5, claw_fire_duration = 2 }, 
+			icon = icons.claw_fire, active = "slc/hud/scp/imp/claw_fire.png", group = "claw" },
 		{ name = "claw_fire2", cost = 2, req = { "claw_fire1" }, reqany = false, pos = { 2.3, 3 },
-			mod = { claw_damage = 12, claw_fire_damage = 7, claw_fire_duration = 4, claw_cd = -0.3 }, icon = icons.claw_fire, active = false },
+			mod = { claw_damage = 12, claw_fire_damage = 2, claw_fire_duration = 4, claw_cd = -0.3 }, 
+			icon = icons.claw_fire, active = false },
 		
 		{ name = "leap1", cost = 1, req = {}, reqany = false, pos = { 3, 1 },
 			mod = { leap_range = 150, leap_damage = 10 }, icon = icons.leap, active = false },
 		{ name = "leap2", cost = 2, req = { "leap1" }, reqany = false, pos = { 3, 2 },
-			mod = { dash_enabled = true, leap_range = 300, leap_damage = 20, leap_stun = 0.5, leap_cd = -1 }, icon = icons.dash, active = "slc/hud/scp/imp/dash.png", group = "leap" },
+			mod = { dash_enabled = true, leap_range = 300, leap_damage = 20, leap_stun = 0.5, leap_cd = -1 }, 
+			icon = icons.dash, active = "slc/hud/scp/imp/dash.png", group = "leap" },
 		
 		{ name = "mobility1", cost = 1, req = {}, reqany = false, pos = { 4, 1 },
 			mod = { jump_boost = 1.15, speed_boost = 1.1 }, icon = icons.mobility, active = false },
 		{ name = "mobility2", cost = 1, req = { "mobility1" }, reqany = false, pos = { 4, 2 },
-			mod = { jump_boost = 1.35, speed_boost = 1.2, climb_speed = 1, dash_speed = 1.2 }, icon = icons.mobility, active = false },
+			mod = { jump_boost = 1.35, speed_boost = 1.2, climb_speed = 1, dash_speed = 1.2 }, 
+			icon = icons.mobility, active = false },
 		
 		{ name = "agility", cost = 2, req = { "leap2", "mobility2" }, reqany = false, pos = { 3.5, 3 },
-			mod = { leap_cd = -1.5, dash_cd = -1, fireball_cd = -0.3, claw_cd = -0.3, jump_cd = -0.3, max_air_speed = 1.3, dash_speed = 1.2 }, 
+			mod = { leap_cd = -1.5, dash_cd = -1, fireball_cd = -0.1, claw_cd = -0.2, jump_cd = -0.3, max_air_speed = 1.3, dash_speed = 1.2 }, 
 			icon = icons.wall_climb, active = false },
 		
 		{ name = "outside_buff", cost = 1, req = {}, reqany = false, pos = { 4, 5 }, mod = {}, active = false },
 	},
 	rewards = {
-		{ 80, 1 },
-		{ 160, 1 },
-		{ 250, 1 },
-		{ 350, 1 },
-		{ 500, 1 },
-		{ 650, 1 },
-		{ 850, 1 },
-		{ 1050, 1 },
+		{ 80,   1 },
+		{ 160,  1 },
+		{ 250,  1 },
+		{ 350,  1 },
+		{ 440,  1 },
+		{ 550,  1 },
+		{ 700,  1 },
+		{ 850,  1 },
+		{ 1000, 1 },
+		{ 1200, 1 },
+		{ 1450, 1 },
+		-- { 1600, 1 },
 	}
 }, SWEP )
 

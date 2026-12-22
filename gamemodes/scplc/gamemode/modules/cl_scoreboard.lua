@@ -215,3 +215,71 @@ function GM:ScoreboardHide()
 	ScoreboardVisible = false
 	HideGUIElement( "scoreboard" )
 end
+
+
+if CLIENT then
+	-- Инициализируем таблицу для кастомных бейджей
+	SLC_CUSTOM_BADGES = SLC_CUSTOM_BADGES or {}
+	
+	-- Получаем обновления бейджей с сервера
+	net.Receive( "SLCCustomBadge", function()
+		local action = net.ReadString()
+		
+		if action == "create" then
+			local badge_name = net.ReadString()
+			local r = net.ReadUInt( 8 )
+			local g = net.ReadUInt( 8 )
+			local b = net.ReadUInt( 8 )
+			local sorting = net.ReadInt( 16 )
+			
+			-- Создаем бейдж
+			SLC_CUSTOM_BADGES[badge_name] = {
+				color = Color( r, g, b ),
+				sorting = sorting,
+				players = {}
+			}
+			
+			-- Добавляем в custom_badges для скорборда
+			custom_badges[badge_name] = {
+				sorting = sorting,
+				color = Color( r, g, b ),
+				func = function( ply )
+					return table.HasValue( SLC_CUSTOM_BADGES[badge_name].players, ply:SteamID64() )
+				end
+			}
+			
+			print( "[SLC] Badge created: "..badge_name )
+			
+		elseif action == "give" then
+			local badge_name = net.ReadString()
+			local sid64 = net.ReadString()
+			
+			if SLC_CUSTOM_BADGES[badge_name] then
+				if !table.HasValue( SLC_CUSTOM_BADGES[badge_name].players, sid64 ) then
+					table.insert( SLC_CUSTOM_BADGES[badge_name].players, sid64 )
+				end
+			end
+			
+		elseif action == "remove" then
+			local badge_name = net.ReadString()
+			local sid64 = net.ReadString()
+			
+			if SLC_CUSTOM_BADGES[badge_name] then
+				for i, id in ipairs( SLC_CUSTOM_BADGES[badge_name].players ) do
+					if id == sid64 then
+						table.remove( SLC_CUSTOM_BADGES[badge_name].players, i )
+						break
+					end
+				end
+			end
+			
+		elseif action == "delete" then
+			local badge_name = net.ReadString()
+			
+			SLC_CUSTOM_BADGES[badge_name] = nil
+			custom_badges[badge_name] = nil
+			
+			print( "[SLC] Badge deleted: "..badge_name )
+		end
+	end )
+end

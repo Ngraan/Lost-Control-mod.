@@ -51,6 +51,13 @@ function SCPTeams.AddInfo( team, info )
 	end
 end
 
+function SCPTeams.RemoveInfo( team, info )
+	local t = SCPTeams.REG[team]
+	if t then
+		t.info = bit.band( t.info, bit.bnot( info ) )
+	end
+end
+
 function SCPTeams.SetupAllies( tab, ally )
 	if !istable( tab ) then
 		tab = { tab }
@@ -137,6 +144,59 @@ function SCPTeams.SetupEscort( team, tab )
 
 		t2.escorted_by[team] = true
 	end
+end
+
+function SCPTeams.SetupCapture( team, tab )
+	tab = istable( tab ) and tab or { tab }
+
+	local t = SCPTeams.REG[team]
+	if !t then return end
+
+	if !t.capture then
+		t.capture = {}
+	end
+
+	if !t.captured_by then
+		t.captured_by = {}
+	end
+
+	for k, v in pairs( tab ) do
+		t.capture[v] = true
+
+		local t2 = SCPTeams.REG[v]
+		if !t2 then continue end
+
+		if !t2.captured_by then
+			t2.captured_by = {}
+		end
+
+		t2.captured_by[team] = true
+	end
+end
+
+function SCPTeams.CanCapture( team1, team2 )
+	if !SCPTeams.REG[team1] then return false end
+	if !SCPTeams.REG[team1].capture then return false end
+	if !next( SCPTeams.REG[team1].capture ) then return false end
+
+	if team2 == true then
+		return true
+	end
+
+	return SCPTeams.REG[team1].capture[team2]
+end
+
+function SCPTeams.CanBeCaptured( team1, team2 )
+	if !SCPTeams.REG[team1] then return false end
+	if !SCPTeams.REG[team1].captured_by then return false end
+	if !next( SCPTeams.REG[team1].captured_by ) then return false end
+
+	if team2 == true then
+		return true
+	end
+
+	if !SCPTeams.REG[team2] then return false end
+	return SCPTeams.REG[team2].capture and SCPTeams.REG[team2].capture[team1]
 end
 
 function SCPTeams.IsEnemy( team1, team2 )
@@ -374,6 +434,7 @@ SCPTeams.AddTeamInfo( "STAFF" )
 SCPTeams.Register( "SPEC", 0, Color( 150, 150, 150 ), 0 )
 SCPTeams.Register( "CLASSD", bit.bor( SCPTeams.INFO_ALIVE, SCPTeams.INFO_HUMAN ), Color( 242, 125, 25 ), 1, true )
 SCPTeams.Register( "SCI", bit.bor( SCPTeams.INFO_ALIVE, SCPTeams.INFO_HUMAN, SCPTeams.INFO_STAFF ), Color( 60, 200, 220 ), 2, true )
+-- SCPTeams.Register( "SPECSCI", bit.bor( SCPTeams.INFO_ALIVE, SCPTeams.INFO_HUMAN, SCPTeams.INFO_STAFF ), Color( 38, 126, 140), 2, true )
 SCPTeams.Register( "GUARD", bit.bor( SCPTeams.INFO_ALIVE, SCPTeams.INFO_HUMAN, SCPTeams.INFO_STAFF ), Color( 30, 75, 110 ), 3, false )
 SCPTeams.Register( "MTF", bit.bor( SCPTeams.INFO_ALIVE, SCPTeams.INFO_HUMAN, SCPTeams.INFO_STAFF ), Color( 10, 20, 80 ), 4, false )
 SCPTeams.Register( "CI", bit.bor( SCPTeams.INFO_ALIVE, SCPTeams.INFO_HUMAN ), Color( 10, 80, 5 ), 4, false )
@@ -382,11 +443,14 @@ SCPTeams.Register( "SH", bit.bor( SCPTeams.INFO_ALIVE, SCPTeams.INFO_HUMAN ), Co
 SCPTeams.Register( "DOOM", bit.bor( SCPTeams.INFO_ALIVE, SCPTeams.INFO_HUMAN ), Color( 29, 30, 29), 4, false )
 SCPTeams.Register( "SCP", bit.bor( SCPTeams.INFO_ALIVE, SCPTeams.INFO_SCP ), Color( 100, 0, 0 ), 10, true )
 
-SCPTeams.SetupNeutral( TEAM_GOC, true )
-SCPTeams.SetupNeutral( { TEAM_CLASSD, TEAM_SCI } )
-SCPTeams.SetupEnemy( TEAM_GOC, TEAM_SCP )
-SCPTeams.SetupEnemy( TEAM_GOC, TEAM_SH )
+hook.Run( "SLCSetupTeams" )
 
+SCPTeams.SetupNeutral( TEAM_GOC, true )
+SCPTeams.SetupNeutral( { TEAM_CLASSD, TEAM_SCI, TEAM_GUARD }, TEAM_GOC )
+SCPTeams.SetupNeutral( { TEAM_CLASSD, TEAM_SCI } )
+
+SCPTeams.SetupEnemy( TEAM_GOC, { TEAM_SCP, TEAM_CI } )
+SCPTeams.SetupEnemy( TEAM_GOC, TEAM_SH )
 SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_SH )
 SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_SCP )
 -- SCPTeams.SetupEnemy( TEAM_DOOM, TEAM_MTF )
@@ -399,5 +463,13 @@ SCPTeams.SetupAllies( { TEAM_SH, TEAM_SCP } )
 
 SCPTeams.SetupEscort( TEAM_MTF, TEAM_SCI )
 SCPTeams.SetupEscort( TEAM_GUARD, TEAM_SCI )
+-- SCPTeams.SetupEscort( TEAM_MTF, TEAM_SPECSCI )
+-- SCPTeams.SetupEscort( TEAM_GUARD, TEAM_SPECSCI )
 SCPTeams.SetupEscort( TEAM_CI, TEAM_CLASSD )
 SCPTeams.SetupEscort( TEAM_SH, TEAM_SCP )
+
+SCPTeams.SetupCapture( TEAM_MTF, TEAM_CLASSD )
+SCPTeams.SetupCapture( TEAM_GUARD, TEAM_CLASSD )
+SCPTeams.SetupCapture( TEAM_CI, TEAM_SCI )
+
+hook.Run( "SLCTeamsRelations" )
