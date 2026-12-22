@@ -86,7 +86,19 @@ lang.NRegistry = {
 	tailor_end = "Your stolen ID expired!",
 	corpse_invalid = "There's nothing to eat here.",
 	corpse_invalid_scp = "You cannot feed on SCP bodies.",
-	corpse_wait = "You cannot eat yet..."
+	corpse_wait = "You cannot eat yet...",
+	karma = "Your karma rating: %s",
+	ability_wait = "Ability on cooldown!",
+	speed_boost_active = "You received speed boost!",
+	speed_boost_end = "Speed boost ended",
+	slow_effect_active = "You were slowed down!",
+	slow_effect_end = "Slow effect ended",
+	spy_detected = "You were detected by scientist!",
+	wallhack_end = "Spy detection ended",
+	no_spies_found = "No spies found in area!",
+	ability_assigned_SPEED_BOOST = "Your ability: Speed Boost (accelerates allies for 10 seconds)",
+	ability_assigned_SLOW_SCPS = "Your ability: SCP Slowdown (slows SCPs for 10 seconds)",
+	ability_assigned_SPY_WALLHACK = "Your ability: Spy Detection (reveals spies through walls for 5 seconds)",
 }
 
 lang.NFailed = "Failed to access NRegistry with key: %s"
@@ -120,7 +132,7 @@ lang.NCRegistry = {
 	stat_049 = "Players cured by SCP-049: %i",
 	stat_0492 = "Players mauled by zombies: %i",
 	stat_058 = "Players killed by SCP-058: %i",
-	stat_xxxx = "Players killed by SCP-XXXX: %i",
+	stat_pinky = "Players killed by SCP-PINKY: %i",
 	stat_imp = "Players killed by SCP-IMP: %i",
 	stat_066 = "Masterpieces played by SCP-066: %i",
 	stat_096 = "Players killed by shy guy: %i",
@@ -148,6 +160,7 @@ lang.MenuScreen = main_menu
 
 main_menu.start = "Start"
 main_menu.settings = "Settings"
+main_menu.discord = "Discord"
 main_menu.precache = "Precache models"
 main_menu.credits = "Credits"
 main_menu.quit = "Quit"
@@ -248,6 +261,7 @@ lang.pickup_msg = {
 	cant_stack = "You can't carry more of this item!",
 	has_already = "You already have this item!",
 	same_type = "You already has item of the same type!",
+	max_type = "You've reached a limit of items of this type!",
 	one_weapon = "You can carry only one firearm at the time!",
 	goc_only = "Only GOC members can pick this up!"
 }
@@ -306,6 +320,10 @@ effects.scp009 = "SCP-009"
 effects.scp106_withering = "Withering"
 effects.scp966_effect = "Fatigue"
 effects.scp966_mark = "Death Mark"
+effects.ephedrine = "Ephedrine"
+effects.hemostatic = "Hemostatic"
+effects.antidote = "Antidote"
+effects.poison_syringe = "Poison"
 
 --[[-------------------------------------------------------------------------
 Class viewer
@@ -589,7 +607,7 @@ lang.info_screen_registry = {
 	hazard = "You have been killed by hazard",
 	alpha_mia = "Last known location: Surface",
 	omega_mia = "Last known location: Facility",
-	scp914_death = "Your hearth was stopped by SCP-914",
+	scp914_death = "Your heart was stopped by SCP-914",
 	killer_t = "Your killer's team: %s"
 }
 
@@ -597,7 +615,7 @@ lang.info_screen_type = {
 	alive = "Alive",
 	escaped = "Escaped",
 	dead = "Deceased",
-	mia = "Missed in action",
+	mia = "Missing in Action",
 	unknown = "Unknown",
 }
 
@@ -696,6 +714,14 @@ misc.inventory = {
 	},
 }
 
+misc.karma = {
+	vbad = "Very Bad",
+	bad = "Bad",
+	good = "Good",
+	vgood = "Very Good",
+	perfect = "Outstanding",
+}
+
 misc.font = {
 	name = "Fonts",
 	content = [[Custom gamemode font failed to load! Falling back to system font...
@@ -711,7 +737,6 @@ misc.commands_aliases = {
 	["unmute"] = "unmuteall",
 	["config"] = "settings",
 	["cfg"] = "settings",
-	["mines"] = "minigames",
 }
 --[[-------------------------------------------------------------------------
 Vests
@@ -723,6 +748,7 @@ vest.guard = "Security Guard Vest"
 vest.heavyguard = "Heavy Guard Vest"
 vest.specguard = "Specialist Guard Vest"
 vest.guard_medic = "Medic Guard Vest"
+vest.ati = "Private MTF NTF Vest"
 vest.ntf = "MTF NTF Vest"
 vest.mtf_medic = "MTF NTF Medic Vest"
 vest.ntfcom = "MTF NTF Commander Vest"
@@ -735,6 +761,7 @@ vest.ciheavy = "CI Heavy Vest"
 vest.goc = "GOC Vest"
 vest.gocmedic = "GOC Medic Vest"
 vest.goccom = "GOC Commander Vest"
+vest.gocheavy = "GOC Heavy Vest"
 vest.sh = "Serpents Hand Vest"
 vest.shmedic = "Serpents Hand Medic Vest"
 vest.shheavy = "Serpents Hand Heavy Vest"
@@ -798,7 +825,7 @@ classes.SCP049 = "SCP-049"
 classes.SCP0492 = "SCP-049-2"
 classes.SCP058 = "SCP-058"
 classes.SCPIMP = "SCP-IMP"
-classes.SCPXXXX = "SCP-PINKY"
+classes.SCPPINKY = "SCP-PINKY"
 classes.SCP066 = "SCP-066"
 classes.SCP096 = "SCP-096"
 classes.SCP106 = "SCP-106"
@@ -831,6 +858,7 @@ classes.headsci = "Head Scientist"
 classes.contspec = "Containment Specialist"
 classes.shagent = "Serpents Hand Agent"
 classes.sci_prestige = "Class D Escapee"
+classes.sci_prestige1 = "Special Scientist"
 
 classes.guard = "Security Guard"
 classes.chief = "Security Chief"
@@ -843,6 +871,7 @@ classes.cispy = "CI Spy"
 classes.lightcispy = "Light CI Spy"
 classes.heavycispy = "Heavy CI Spy"
 classes.guard_prestige = "Security Guard Engineer"
+classes.ati = "MTF NTF - Private"
 
 classes.ntf_1 = "MTF NTF - SMG"
 classes.ntf_2 = "MTF NTF - Shotgun"
@@ -864,6 +893,7 @@ classes.ciheavy = "Chaos Insurgency Heavy Unit"
 classes.goc = "GOC Soldier"
 classes.gocmedic = "GOC Medic"
 classes.goccom = "GOC Commander"
+classes.gocheavy = "GOC Heavy"
 classes.sh = "Serpents Hand Soldier"
 classes.shmedic = "Serpents Hand Medic"
 classes.shheavy = "Serpents Hand Heavy Unit"
@@ -974,6 +1004,10 @@ lang.CLASS_OBJECTIVES = {
 - Avoid staff and SCP objects
 - You stole clothes and ID of scientist]],
 
+	sci_prestige1 = [[- Escape from the facility
+- You may use your hidden devices
+- Cooperate with Security and MTF]],
+
 	guard = generic_guard,
 
 	lightguard = generic_guard,
@@ -1003,6 +1037,11 @@ lang.CLASS_OBJECTIVES = {
 	guard_prestige = [[- Rescue scientists
 - Terminate all Class D and SCPs
 - You can temporarily block doors]],
+
+	ati = [[- You find yourself inside the complex
+- Eliminate all Class D personnel and SCPs
+- Rescue the scientists and stabilize the situation]],
+
 
 	ntf_1 = generic_ntf,
 
@@ -1078,6 +1117,10 @@ lang.CLASS_OBJECTIVES = {
 - Locate and deploy GOC device
 - Give orders to GOC soldiers]],
 
+	gocheavy = [[- Destroy all SCPs
+- Locate and deploy GOC device
+- Listen to your supervisor]],
+
 	sh = [[- Help all SCPs
 - Support your teammates
 - Listen to your supervisor]],
@@ -1117,7 +1160,7 @@ lang.CLASS_OBJECTIVES = {
 
 	SCPIMP = generic_scp,
 
-	SCPXXXX = generic_scp,
+	SCPPINKY = generic_scp,
 
 	SCP096 = generic_scp,
 
@@ -1361,6 +1404,23 @@ Runaway Class D who broke into some scientist's closet and stole clothes and ID.
 Idea by: Artieusz (contest winner)
 ]],
 
+sci_prestige1 = [[Difficulty: Medium
+Toughness: Normal
+Agility: Normal
+Combat Potential: Normal
+Can escape: Yes
+Can escort: No
+Escorted by: Security, MTF
+
+Overview:
+One of the scientists with a high level of utility. You possess devices that grant you one random ability. Abilities: 
+1. Speed up all humans nearby for 10 seconds 
+2. Slow down nearby SCPs for 10 seconds 
+3. Detect all spies in the area for 5 seconds.
+
+Cooperate with security forces and stay away from SCPs. You may be escorted by MTF operatives.
+]],
+
 	guard = [[Difficulty: Easy
 Toughness: Normal
 Agility: Normal
@@ -1493,6 +1553,18 @@ Overview:
 One of the guards. Has device that can temporarily block doors in their current state. Utilize your weapon and tools to help other staff members and to kill SCPs and Class D. You can escort Scientists.
 
 Idea by: F"$LAYER (contest winner)
+]],
+
+ati = [[Difficulty: Medium
+Toughness: Normal
+Agility: Medium
+Combat potential: Normal
+Can escape: No
+Can escort: Scientists
+Escorted by: None
+
+Overview:
+You are an MTF Private. Armed with an SMG. Your task is to assist security, eliminate Class D personnel and contain SCPs.
 ]],
 
 	ntf_1 = [[Difficulty: Medium
@@ -1732,7 +1804,19 @@ Can escort: No
 Escorted by: None
 
 Overview:
-Basic Global Occult Coalition soldier. Destroy all SCPs, use your personal tablet to locate GOC device that was earlier delivered to the facility then deploy and protect it. Escape to the evacuation shelter after successfully deploying the device. You have smoke grenades.
+Comander Global Occult Coalition soldier. Destroy all SCPs, use your personal tablet to locate GOC device that was earlier delivered to the facility then deploy and protect it. Escape to the evacuation shelter after successfully deploying the device. You have smoke grenades.
+]],
+
+	gocheavy = [[Difficulty: Medium
+Toughness: High
+Agility: High
+Combat potential: Very High
+Can escape: No
+Can escort: No
+Escorted by: None
+
+Overview:
+Heavy Global Occult Coalition soldier. Destroy all SCPs, use your personal tablet to locate GOC device that was earlier delivered to the facility then deploy and protect it. Escape to the evacuation shelter after successfully deploying the device. You have HE grenades and heavy weapon.
 ]],
 
 sh = [[Difficulty: Medium
@@ -1836,7 +1920,8 @@ Weapons
 lang.GenericUpgrades = {
 	outside_buff = {
 		name = "Outside buff",
-		info = "Receive additional bullet protection and enable healing and regeneration when on surface.\n\t• Additional bullet defense: [%def]\n\t• Additional flat bullet defense: [flat] dmg\n\t• Once on surface heal for [buff_hp] HP in a short time\n\t• When out of combat, quickly recover [%regen_min] - [%regen_max] (time scaled) of received bullet damage\n\t• Dealing damage heals you for [%heal_min] - [%heal_max] (time scaled) of dealt damage\n\t• Returning back to the facility voids all active healings"
+		info = "Receive additional bullet protection and enable healing and regeneration when on surface.\n\t• Additional bullet defense: [%def]\n\t• Additional flat bullet defense: [flat] dmg\n\t• Once on surface heal for [buff_hp] HP in a short time\n\t• When out of combat, quickly recover [%regen_min] - [%regen_max] (time scaled) of received bullet damage\n\t• Dealing damage heals you for [%heal_min] - [%heal_max] (time scaled) of dealt damage\n\t• Returning back to the facility voids all active healings",
+		parse_description = true,
 	}
 }
 
@@ -1847,7 +1932,7 @@ lang.CommonSkills = {
 	},
 	c_dmg_mod = {
 		name = "Damage protection",
-		dsc = "Current protection: [mod]\nCurrent flat protection: [flat]\n\nThis is the protection against received non-direct damage. It takes into account only modificators of time scaling and outside buff. SCP specific modificators are not included!\n\nOutside buff: [buff]",
+		dsc = "Current protection: [mod]\nCurrent flat protection: [flat]\n\nThis is the protection against received bullet damage. It takes into account only modificators of time scaling and outside buff. SCP specific modificators are not included!\n\nOutside buff: [buff]",
 		dmg = "DMG",
 		not_bought = "Not bought",
 		not_surface = "Disabled inside the facility",
@@ -1942,9 +2027,9 @@ wep.SCP049 = {
 	},
 	zombies_desc = {
 		normal = "A standard zombie\n\t• Has both light and heavy attacks\n\t• Decent choice with balanced statistics",
-		assassin = "An assassin zombie\n\t• Has light attack and rapid attack ability\n\t• The fastest one, but has the lowest health and damage",
+		assassin = "An assassin zombie\n\t• Has light attack and rapid attack ability\n\t• The fastest one with decent damage, but has the lowest health",
 		boomer = "An exploding heavy zombie\n\t• Has heavy attack and explode ability\n\t• Low movement speed, but has high health and highest damage",
-		heavy = "A spiting heavy zombie\n\t• Has heavy attack and shot ability\n\t• The slowest zombie type, but has high damage and the most health",
+		heavy = "A spiting heavy zombie\n\t• Has heavy attack and shot ability\n\t• The slowest zombie type with low damage, but has the most health",
 	},
 	skills = {
 		_overview = { "passive", "choke", "surgery", "boost" },
@@ -2220,67 +2305,69 @@ wep.SCPIMP = {
 	upgrades = {
 		parse_description = true,
 
-		-- Fireball branch
 		fireball1 = {
 			name = "Fireball I",
-			info = "Upgrades your fireball ability\n\t• Size increased by [+fireball_size]\n\t• Burn duration increased by [+burn_duration]",
+			info = "Upgrades your fireball ability\n\t• Fireball size increased to 120%\n\t• Burn duration increased by 1 second",
 		},
+		
 		fireball2 = {
 			name = "Fireball II",
-			info = "Upgrades your fireball ability\n\t• Size increased by [+fireball_size]\n\t• Burn duration increased by [+burn_duration]\n\t• Burn damage increased by [+burn_damage]\n\t• Cooldown reduced by [-fireball_cd]",
+			info = "Further upgrades your fireball\n\t• Fireball size increased to 150%\n\t• Burn duration increased by 2 seconds\n\t• Burn damage increased by 2 per tick\n\t• Cooldown reduced by 0.5 seconds",
 		},
 
-		-- Claw branch
 		claw1 = {
 			name = "Claw Enhancement I",
-			info = "Upgrades your claw attack\n\t• Damage increased by [+claw_damage]\n\t• Range increased by [+claw_range]",
+			info = "Upgrades your claw attack\n\t• Damage increased by 5\n\t• Range increased by 10 units",
 		},
-		claw_bleed1 = {
-			name = "Bleeding Claws I",
-			info = "Alters your claw attack to apply bleeding\n\t• Damage increased by [+claw_damage]\n\t• Applies bleeding effect\n\t• Cooldown reduced by [-claw_cd]",
+		
+		claw_vampirism1 = {
+			name = "Vampiric Claws I",
+			info = "Alters your claw attack to steal life\n\t• Damage increased by 10\n\t• Heals 30% of damage dealt\n\t• Cooldown reduced by 0.2 seconds",
 		},
-		claw_bleed2 = {
-			name = "Bleeding Claws II",
-			info = "Upgrades bleeding claws\n\t• Damage increased by [+claw_damage]\n\t• Range increased by [+claw_range]\n\t• Cooldown reduced by [-claw_cd]",
+		
+		claw_vampirism2 = {
+			name = "Vampiric Claws II",
+			info = "Upgrades vampiric claws further\n\t• Damage increased by 20\n\t• Range increased by 20 units\n\t• Heals 50% of damage dealt\n\t• Cooldown reduced by 0.4 seconds",
 		},
+		
 		claw_fire1 = {
 			name = "Burning Claws I",
-			info = "Alters your claw attack to apply burn\n\t• Damage increased by [+claw_damage]\n\t• Applies burn effect\n\t• Burn damage: [claw_fire_damage]\n\t• Burn duration: [claw_fire_duration]s",
+			info = "Alters your claw attack to apply burn\n\t• Damage increased by 6\n\t• Applies burn effect on hit\n\t• Burn damage: 3 per tick\n\t• Burn duration: 2 seconds",
 		},
+		
 		claw_fire2 = {
 			name = "Burning Claws II",
-			info = "Upgrades burning claws\n\t• Damage increased by [+claw_damage]\n\t• Burn damage increased by [+claw_fire_damage]\n\t• Burn duration increased by [+claw_fire_duration]\n\t• Cooldown reduced by [-claw_cd]",
+			info = "Upgrades burning claws further\n\t• Damage increased by 12\n\t• Burn damage increased to 7 per tick\n\t• Burn duration increased to 4 seconds\n\t• Cooldown reduced by 0.3 seconds",
 		},
 
-		-- Leap branch
 		leap1 = {
 			name = "Leap I",
-			info = "Upgrades your leap ability\n\t• Range increased by [+leap_range]\n\t• Damage increased by [+leap_damage]",
+			info = "Upgrades your leap ability\n\t• Range increased by 150 units\n\t• Damage increased by 10",
 		},
+		
 		leap2 = {
 			name = "Leap & Dash",
-			info = "Upgrades leap and unlocks dash\n\t• Unlocks dash ability\n\t• Range increased by [+leap_range]\n\t• Damage increased by [+leap_damage]\n\t• Stun duration increased by [+leap_stun]\n\t• Cooldown reduced by [-leap_cd]",
+			info = "Upgrades leap and unlocks dash ability\n\t• Unlocks dash when no target available\n\t• Leap range increased by 300 units\n\t• Leap damage increased by 20\n\t• Stun duration increased by 0.5 seconds\n\t• Cooldown reduced by 1 second",
 		},
 
-		-- Mobility branch
 		mobility1 = {
 			name = "Mobility I",
-			info = "Increases your mobility\n\t• Jump power increased by [+jump_boost]",
+			info = "Increases your mobility\n\t• Jump power increased by 15%\n\t• Movement speed increased by 10%",
 		},
+		
 		mobility2 = {
 			name = "Mobility II",
-			info = "Further increases mobility\n\t• Jump power increased by [+jump_boost]\n\t• Movement speed increased by [+speed_boost]\n\t• Climb speed increased by [+climb_speed]\n\t• Dash speed increased by [+dash_speed]",
+			info = "Further increases mobility\n\t• Jump power increased by 35%\n\t• Movement speed increased by 20%\n\t• Wall climb speed increased\n\t• Dash speed increased by 20%",
 		},
 
-		-- Ultimate
 		agility = {
 			name = "Agility",
-			info = "Unlocks wall climb and provides various bonuses\n\t• Unlocks passive wall climbing\n\t• Leap cooldown reduced by [-leap_cd]\n\t• Dash cooldown reduced by [-dash_cd]\n\t• Fireball cooldown reduced by [-fireball_cd]\n\t• Claw cooldown reduced by [-claw_cd]\n\t• Air speed increased by [+max_air_speed]\n\t• Dash speed increased by [+dash_speed]",
+			info = "Unlocks wall climb and provides various bonuses\n\t• Unlocks passive wall climbing\n\t• Leap cooldown reduced by 1.5 seconds\n\t• Dash cooldown reduced by 1 second\n\t• Fireball cooldown reduced by 0.1 seconds\n\t• Claw cooldown reduced by 0.2 seconds\n\t• Jump cooldown reduced by 0.3 seconds\n\t• Air movement speed increased by 30%\n\t• Dash speed increased by 20%",
 		},
 	}
 }
 
-wep.SCPXXXX = {
+wep.SCPPINKY = {
 	skills = {
 		_overview = { "gore", "charge", "armor", "rage" },
 
@@ -2308,7 +2395,6 @@ wep.SCPXXXX = {
 	upgrades = {
 		parse_description = true,
 
-		-- Gore upgrades
 		gore1 = {
 			name = "Gore Enhancement I",
 			info = "Improves your Gore attack\n\t• Cooldown reduced [-gore_cd]\n\t• Damage increased [+gore_dmg]",
@@ -2322,7 +2408,6 @@ wep.SCPXXXX = {
 			info = "Your Gore attack applies a bleeding effect to targets",
 		},
 
-		-- Charge upgrades
 		charge1 = {
 			name = "Charge Boost I",
 			info = "Improves your Charge ability\n\t• Cooldown reduced [-charge_cd]",
@@ -2336,7 +2421,6 @@ wep.SCPXXXX = {
 			info = "Fully enhances your charge\n\t• Speed increased [+charge_speed]\n\t• Duration increased [+charge_dur]",
 		},
 
-		-- Armor upgrades
 		armor1 = {
 			name = "Armor Plating I",
 			info = "Improves your frontal armor\n\t• Damage reduction increased [+armor_front]",
@@ -2346,7 +2430,6 @@ wep.SCPXXXX = {
 			info = "Further upgrades your frontal armor\n\t• Damage reduction increased [+armor_front]",
 		},
 
-		-- Rage upgrades
 		rage1 = {
 			name = "Rage Enhancement I",
 			info = "Improves your Rage mode\n\t• Speed boost increased [+rage_speed]",
@@ -2356,7 +2439,6 @@ wep.SCPXXXX = {
 			info = "Further improves Rage mode\n\t• Damage bonus increased [+rage_dmg]\n\t• Speed bonus increased [+rage_speed]",
 		},
 
-		-- Ultimate upgrades
 		berserker = {
 			name = "Berserker",
 			info = "While in Rage mode, regenerate health over time.",
@@ -2488,7 +2570,7 @@ wep.SCP096 = {
 
 		rage = {
 			name = "Anger",
-			info = "Receiving [rage_dmg] in [rage_time] seconds from single player will enrage you",
+			info = "Receiving [rage_dmg] damage in [rage_time] seconds from single player will enrage you",
 		},
 		heal1 = {
 			name = "Devour I",
@@ -2536,7 +2618,7 @@ wep.SCP106 = {
 		_overview = { "passive", "withering", "teleport", "trap" },
 		withering = {
 			name = "Withering",
-			dsc = "Inflict withering effect on target. Withering gradually slow target over time. Attacking target who is inside Pocket Dimension instantly kill them\n\nEffect duration [dur]\nMaximum slow: [slow]",
+			dsc = "Inflict withering effect on target. Withering gradually slow target over time. Attacking target who is inside Pocket Dimension instantly kills them\n\nEffect duration [dur]\nMaximum slow: [slow]",
 		},
 		trap = {
 			name = "Trap",
@@ -3559,11 +3641,15 @@ wep.COM_TAB = {
 	confirm = "LMB - confirm",
 	options = {
 		scan = "Facility scan",
-		tesla = "Request tesla"
+		tesla = "Request tesla",
+		intercom = "Intercom",
+		vent = "Enable gas vents",
 	},
 	actions = {
 		scan = "Scanning facility...",
 		tesla = "Disabling tesla...",
+		intercom = "Intercom active...",
+		vent = "Gas ventilation active...",
 	}
 }
 
@@ -3629,6 +3715,46 @@ wep.MORPHINE_BIG = {
 	info = "Provides a lot of temporary health that decreases over time",
 }
 
+wep.EPHEDRINE = {
+	name = "Ephedrine",
+	info = "Provides small speed boost for a short time",
+}
+
+wep.EPHEDRINE_BIG = {
+	name = "Large Ephedrine",
+	info = "Provides big speed boost for a short time",
+}
+
+wep.HEMOSTATIC = {
+	name = "Hemostatic",
+	info = "All types of bleeding will disappear quickly. Effect lasts for a short time.",
+}
+
+wep.HEMOSTATIC_BIG = {
+	name = "Large Hemostatic",
+	info = "All types of bleeding will disappear quickly. Effect lasts for a longer time",
+}
+
+wep.ANTIDOTE = {
+	name = "Antidote",
+	info = "All types of poison will disappear quickly. Effect lasts for a short time.",
+}
+
+wep.ANTIDOTE_BIG = {
+	name = "Large Antidote",
+	info = "All types of poison will disappear quickly. Effect lasts for a longer time",
+}
+
+wep.POISON = {
+	name = "Poison",
+	info = "Causes major damage over time",
+}
+
+wep.POISON_BIG = {
+	name = "Large Poison",
+	info = "Causes lethal damage over time",
+}
+
 wep.TASER = {
 	name = "Taser"
 }
@@ -3642,7 +3768,8 @@ wep.GLASS_KNIFE = {
 }
 
 wep.UBICA_KNIFE = {
-	name = "Killer Knife"
+	name = "Killer Knife",
+	info = "Deals 250 damage"
 }
 
 wep.CLOTHES_CHANGER = {
@@ -3658,13 +3785,31 @@ wep.CLOTHES_CHANGER = {
 
 wep.CORPSE_EATER = {
 	name = "Corpse Eater",
-	info = "Lets you eat corpses and heal (+100 HP per corpse, max 300 HP)",
+	info = "Lets you eat corpses and heal (+25 HP per corpse, max 300 HP)",
 	skill = "Eating",
 	wait = "Cooldown:",
 	ready = "Ready",
 	progress = "Eating Corpse...",
 	corpses_eaten = "Corpses eaten",
 	current_hp = "Current HP",
+}
+
+wep.SCI_ABILITY = {
+	name = "Scientific Ability",
+	skill = "Ability",
+	ready = "Ready",
+	wait = "Cooldown:",
+	activating = "Activating ability...",
+	
+	speed_boost = "Speed Boost",
+	slow_scps = "SCP Slowdown",
+	spy_wallhack = "Spy Detection",
+	
+	ability = "Ability",
+	used_message = "%s activated! Affected: %d",
+	
+	no_spies_found = "No spies detected in radius!",
+	progress = "Activating...",
 }
 
 wep.DOOR_BLOCKER = {
@@ -3698,9 +3843,16 @@ wep.STUNSTICK = {
 	name = "Stunstick",
 }
 
-wep.CANDY = { --REMOVE
-	name = "Cukierek"
-}
+--[[-------------------------------------------------------------------------
+Pages
+---------------------------------------------------------------------------]]
+lang.SLCPAGES = {}
+lang.SLCPAGES.message = "Message"
+lang.SLCPAGES.error = "Error"
+lang.SLCPAGES.fatal = "Fatal Error"
+
+local pages = {}
+lang.SLCPAGES.PAGES = pages
 
 --[[-------------------------------------------------------------------------
 Minigames - Global
